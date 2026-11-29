@@ -37,11 +37,11 @@ Caddy itself is a single HA CT.
 
 Komodo provides all values; secrets are Komodo variables:
 
-| Variable                      | Purpose                                         |
-| ----------------------------- | ----------------------------------------------- |
-| `SHLINK_POSTGRES_PASSWORD`    | Database password                               |
-| `SHLINK_INITIAL_API_KEY`      | Admin API key, created on the first start only  |
-| `SHLINK_GEOLITE_LICENSE_KEY`  | MaxMind key for visit geolocation (may be empty) |
+| Variable                     | Purpose                                 |
+| ---------------------------- | --------------------------------------- |
+| `SHLINK_POSTGRES_PASSWORD`   | Database password                       |
+| `SHLINK_INITIAL_API_KEY`     | Admin API key, created on first start   |
+| `SHLINK_GEOLITE_LICENSE_KEY` | MaxMind key for visit geolocation       |
 
 `INITIAL_API_KEY` is ignored once any API key exists. Further keys:
 `docker exec shlink shlink api-key:generate`.
@@ -74,7 +74,8 @@ With the stack running (empty or broken database), on docker-ha1:
 
 ```sh
 docker exec -i shlink-postgres sh -c \
-  'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  'pg_restore --clean --if-exists --no-owner \
+     -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < /opt/appdata/shlink/backups/shlink-<stamp>.dump
 docker restart shlink
 ```
