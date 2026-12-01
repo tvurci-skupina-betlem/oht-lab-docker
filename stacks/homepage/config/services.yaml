@@ -206,6 +206,19 @@
         href: https://github.com/tvurci-skupina-betlem/oht-lab-docker/tree/main/docs
         description: Git-Opes single source of truth and notes
 
+- Media:
+    - Navidrome:
+        icon: navidrome
+        href: https://music.betlem.cloud
+        description: Music streaming
+        siteMonitor: https://music.betlem.cloud/ping
+        widget:
+          type: navidrome
+          url: https://music.betlem.cloud
+          user: "{{HOMEPAGE_VAR_NAVIDROME_USER}}"
+          token: "{{HOMEPAGE_VAR_NAVIDROME_TOKEN}}"
+          salt: "{{HOMEPAGE_VAR_NAVIDROME_SALT}}"
+
 - Downloads:
     - qBittorrent:
         icon: qbittorrent
