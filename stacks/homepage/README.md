@@ -90,11 +90,11 @@ add additional remote Docker proxies later.
 
 ### qBittorrent widget
 
-The `ArrStuff` group shows qBittorrent on OHT-NAS1 through Caddy at
-`https://qbittorrent.betlem.cloud` (upstream `http://192.168.50.50:6363`).
-The password comes from the Komodo secret variable
-`HOMEPAGE_QBITTORRENT_PASSWORD` through `HOMEPAGE_VAR_QBITTORRENT_PASSWORD`;
-never write it into `config/services.yaml`.
+The `Downloads` group shows qBittorrent through Caddy at
+`https://qbittorrent.betlem.cloud`. The password comes from the Komodo secret
+variable `HOMEPAGE_QBITTORRENT_PASSWORD` through
+`HOMEPAGE_VAR_QBITTORRENT_PASSWORD`; never write it into
+`config/services.yaml`.
 
 ### Komodo widget
 

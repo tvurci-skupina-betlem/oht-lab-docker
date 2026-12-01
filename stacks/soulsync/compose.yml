@@ -12,7 +12,7 @@ services:
       - no-new-privileges:true
 
     ports:
-      # Web UI + API. OAuth callbacks (Spotify /callback, Tidal /tidal/callback)
+      # Web UI + API. OAuth callbacks
       # go through this port behind Caddy, so the standalone callback ports
       # 8888/8889 are not published.
       - "${SOULSYNC_BIND_IP:-127.0.0.1}:${SOULSYNC_PORT:-8008}:8008"

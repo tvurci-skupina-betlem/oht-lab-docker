@@ -35,6 +35,6 @@ layout:
   Reference:
     style: row
     columns: 3
-  ArrStuff:
+  Downloads:
     style: row
     columns: 5

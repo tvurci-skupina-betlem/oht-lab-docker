@@ -206,11 +206,11 @@
         href: https://github.com/tvurci-skupina-betlem/oht-lab-docker/tree/main/docs
         description: Git-Opes single source of truth and notes
 
-- ArrStuff:
+- Downloads:
     - qBittorrent:
         icon: qbittorrent
         href: https://qbittorrent.betlem.cloud
-        description: qBittorrent on OHT-NAS1
+        description: Download client
         widget:
           type: qbittorrent
           url: https://qbittorrent.betlem.cloud
