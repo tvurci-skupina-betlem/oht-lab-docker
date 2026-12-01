@@ -96,13 +96,6 @@ variable `HOMEPAGE_QBITTORRENT_PASSWORD` through
 `HOMEPAGE_VAR_QBITTORRENT_PASSWORD`; never write it into
 `config/services.yaml`.
 
-### Navidrome widget
-
-The `Media` group shows Navidrome at `https://music.betlem.cloud` through the
-Subsonic API. Create a dedicated non-admin Navidrome user `homepage`, pick a
-random salt and store `md5(password + salt)` and the salt as the Komodo secret
-variables `HOMEPAGE_NAVIDROME_TOKEN` and `HOMEPAGE_NAVIDROME_SALT`.
-
 ### Komodo widget
 
 The Komodo card shows stack health (total, running, down, unhealthy). The widget
