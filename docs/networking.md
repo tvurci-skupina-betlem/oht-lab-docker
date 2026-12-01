@@ -25,6 +25,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Bambuddy       | bumbuddy.betlem.cloud     | docker2 | 8000      | 🔓       |
 | Trek           | trek.betlem.cloud         | docker2 | 3000      | 🔓       |
 | SoulSync       | soulsync.betlem.cloud     | docker2 | 8008      | 🔒       |
+| Navidrome      | music.betlem.cloud        | docker4 | 4533      | 🔓       |
 | Komodo Core    | komodo.betlem.cloud       | docker2 | 9120      | 🔓       |
 | Dockge         | dockge.betlem.cloud       | docker2 | 5001      | 🔒       |
 | Technitium 1   | 192.168.50.105 (DNS :53)  | docker5 | 53, 5380  | LAN only |

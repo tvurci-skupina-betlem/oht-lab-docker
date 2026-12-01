@@ -1,0 +1,50 @@
+name: navidrome
+
+services:
+  navidrome:
+    image: deluan/navidrome:${NAVIDROME_IMAGE_TAG:-0.65.0}
+    container_name: navidrome
+    restart: unless-stopped
+    # The image runs fine as any UID; match the owner of the data paths.
+    user: "${PUID:-1000}:${PGID:-1000}"
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    ports:
+      # Web UI and Subsonic API (/rest) for mobile clients.
+      - "${NAVIDROME_BIND_IP:-127.0.0.1}:${NAVIDROME_PORT:-4533}:4533"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_SCANNER_SCHEDULE: ${NAVIDROME_SCAN_SCHEDULE:-1h}
+      ND_LOGLEVEL: ${NAVIDROME_LOG_LEVEL:-info}
+      ND_DEFAULTLANGUAGE: ${NAVIDROME_DEFAULT_LANGUAGE:-cs}
+      # Public URL, used for share links.
+      ND_SHAREURL: ${NAVIDROME_URL:-}
+      ND_ENABLESHARING: ${NAVIDROME_ENABLE_SHARING:-false}
+      # Do not send anonymous usage statistics upstream.
+      ND_ENABLEINSIGHTSCOLLECTOR: "false"
+
+    volumes:
+      # SQLite DB (users, playlists, ratings), cache, artwork.
+      # Node-local storage, never CephFS.
+      - ${NAVIDROME_DATA_ROOT:-/opt/appdata/navidrome}:/data
+      # Music library, read-only.
+      - ${NAVIDROME_MUSIC_ROOT:?NAVIDROME_MUSIC_ROOT is required}:/music:ro
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:4533/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+    labels:
+      oht.stack: navidrome
+      oht.owner: oht-lab
