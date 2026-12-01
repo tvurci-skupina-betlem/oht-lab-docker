@@ -128,5 +128,6 @@
 
     - size: small
       widgets:
+        - $include: widgets/uptime-kuma-status.yml
         - $include: widgets/beszel-hosts.yml
         - $include: widgets/disk-temps.yml
