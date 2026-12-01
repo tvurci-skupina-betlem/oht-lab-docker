@@ -26,7 +26,7 @@ LXC cannot read host disks or sensors.
 | oht-lab1 | 192.168.50.101 | 30876 | 4x SATA HDD, 2x NVMe    |
 | oht-lab2 | 192.168.50.102 | 30876 | 1x SATA SSD, 1x NVMe    |
 | oht-lab3 | 192.168.50.103 | 30876 | 1x SATA SSD, 1x NVMe    |
-| oht-lab4 | 192.168.50.104 | -     | DOWN FOR MAINTENANCE    |
+| oht-lab4 | 192.168.50.104 | 30876 | 8x SATA HDD, 2x NVMe    |
 | oht-lab5 | 192.168.50.105 | 30876 | microSD (no S.M.A.R.T.) |
 
 Installed on each host (as root):
@@ -37,6 +37,11 @@ curl -sL https://get.beszel.dev -o /tmp/install-agent.sh
 sh /tmp/install-agent.sh -k "<hub public key>" \
   -p 45876 -v 0.21.2 --auto-update false
 ```
+
+On oht-lab4 the binary, unit and both drop-ins were copied from oht-lab1
+(same 0.21.2 build) instead of running the install script. A third drop-in,
+`extra-fs.conf`, adds the ZFS pool as an extra filesystem:
+`Environment="EXTRA_FILESYSTEMS=/tank__tank"`.
 
 On oht-lab5 (Raspberry Pi, arm64) the agent was installed without the
 install script: the `beszel-agent_linux_arm64.tar.gz` release was checked
