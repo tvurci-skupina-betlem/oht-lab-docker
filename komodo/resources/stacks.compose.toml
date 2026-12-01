@@ -145,7 +145,7 @@ BAMBUDDY_BACKUP_ROOT=/mnt/cephfs/appdata/bambuddy/backups
 
 [[stack]]
 name = "spotizerr"
-description = "Spotizerr Phoenix music downloader."
+description = "Spotizerr music library tool."
 tags = ["compose", "docker2", "music", "media", "ondra"]
 
 [stack.config]
@@ -180,7 +180,7 @@ LOG_LEVEL=info
 
 [[stack]]
 name = "soulsync"
-description = "SoulSync music and video automation (playlist sync, downloads, library)."
+description = "SoulSync music library management."
 tags = ["compose", "docker2", "music", "media", "ondra"]
 
 [stack.config]
