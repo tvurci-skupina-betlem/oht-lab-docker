@@ -626,3 +626,32 @@ SHLINK_DATA_ROOT=/opt/appdata/shlink
 BACKUP_HOUR=03
 BACKUP_KEEP_DAYS=14
 """
+
+[[stack]]
+name = "navidrome"
+description = "Navidrome music server, public at music.betlem.cloud."
+tags = ["compose", "docker4", "music", "media", "ondra"]
+
+[stack.config]
+server = "docker4"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/navidrome"
+environment = """
+TZ=Europe/Prague
+NAVIDROME_IMAGE_TAG=0.65.0
+NAVIDROME_BIND_IP=192.168.50.204
+NAVIDROME_PORT=4533
+NAVIDROME_URL=https://music.betlem.cloud
+NAVIDROME_ENABLE_SHARING=false
+PUID=1000
+PGID=1000
+NAVIDROME_DATA_ROOT=[[MEDIA_APPDATA_ROOT]]/navidrome
+NAVIDROME_MUSIC_ROOT=[[MEDIA_MUSIC_ROOT]]
+NAVIDROME_SCAN_SCHEDULE=1h
+NAVIDROME_DEFAULT_LANGUAGE=cs
+NAVIDROME_LOG_LEVEL=info
+"""
