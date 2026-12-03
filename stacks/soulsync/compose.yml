@@ -2,7 +2,7 @@ name: soulsync
 
 services:
   soulsync:
-    image: boulderbadgedad/soulsync:${SOULSYNC_IMAGE_TAG:-3.6.5}
+    image: boulderbadgedad/soulsync:${SOULSYNC_IMAGE_TAG:-3.7.1}
     container_name: soulsync
     restart: unless-stopped
     # No `user:` override: the entrypoint starts as root, remaps the internal
