@@ -1,0 +1,48 @@
+# Starting config for Frigate on docker1.
+# Copy it once to /opt/appdata/frigate/config/config.yml. After that Frigate
+# owns the file (cameras, zones and masks are edited in the UI), so it is not
+# deployed from Git.
+
+mqtt:
+  enabled: false
+
+# Caddy terminates TLS; port 8971 serves plain HTTP behind it.
+tls:
+  enabled: false
+
+# OpenVINO on the N150 iGPU, with the SSDLite model bundled in the image.
+detectors:
+  ov:
+    type: openvino
+    device: GPU
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+ffmpeg:
+  hwaccel_args: preset-vaapi
+
+record:
+  enabled: true
+  continuous:
+    days: 7
+  alerts:
+    retain:
+      days: 30
+  detections:
+    retain:
+      days: 30
+
+snapshots:
+  enabled: true
+  retain:
+    default: 30
+
+cameras: {}
+
+version: 0.18-0

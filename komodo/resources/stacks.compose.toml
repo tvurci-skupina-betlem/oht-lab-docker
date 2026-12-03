@@ -655,3 +655,55 @@ NAVIDROME_SCAN_SCHEDULE=1h
 NAVIDROME_DEFAULT_LANGUAGE=cs
 NAVIDROME_LOG_LEVEL=info
 """
+
+[[stack]]
+name = "jellyfin"
+description = "Jellyfin media server on docker1 (pve1 iGPU), public at jellyfin.betlem.cloud."
+tags = ["compose", "docker1", "media", "ondra"]
+
+[stack.config]
+server = "docker1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/jellyfin"
+environment = """
+TZ=Europe/Prague
+JELLYFIN_IMAGE_TAG=12.4
+JELLYFIN_BIND_IP=192.168.50.201
+JELLYFIN_PORT=8096
+JELLYFIN_URL=https://jellyfin.betlem.cloud
+JELLYFIN_RENDER_GID=104
+PUID=1000
+PGID=1000
+JELLYFIN_CONFIG_ROOT=/opt/appdata/jellyfin/config
+JELLYFIN_CACHE_ROOT=/opt/appdata/jellyfin/cache
+JELLYFIN_MEDIA_ROOT=/mnt/media/media
+"""
+
+[[stack]]
+name = "frigate"
+description = "Frigate NVR on docker1 (pve1 iGPU, OpenVINO), public at frigate.betlem.cloud."
+tags = ["compose", "docker1", "nvr", "cameras", "ondra"]
+
+[stack.config]
+server = "docker1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/frigate"
+environment = """
+TZ=Europe/Prague
+FRIGATE_IMAGE_TAG=0.18.3
+FRIGATE_SHM_SIZE=256mb
+FRIGATE_BIND_IP=192.168.50.201
+FRIGATE_UI_PORT=8971
+FRIGATE_RTSP_PORT=8554
+FRIGATE_WEBRTC_PORT=8555
+FRIGATE_CONFIG_ROOT=/opt/appdata/frigate/config
+FRIGATE_MEDIA_ROOT=/mnt/frigate
+"""

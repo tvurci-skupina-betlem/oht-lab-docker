@@ -1,0 +1,44 @@
+name: frigate
+
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:${FRIGATE_IMAGE_TAG:-0.18.3}
+    container_name: frigate
+    restart: unless-stopped
+    # Frigate needs time to close recording segments cleanly.
+    stop_grace_period: 30s
+    # Size by the Frigate SHM calculator when cameras are added.
+    shm_size: "${FRIGATE_SHM_SIZE:-256mb}"
+
+    devices:
+      # Intel iGPU: VA-API decoding and the OpenVINO detector.
+      - /dev/dri/renderD128:/dev/dri/renderD128
+
+    ports:
+      # Authenticated UI and API. Reverse proxies use this port.
+      - "${FRIGATE_BIND_IP:-127.0.0.1}:${FRIGATE_UI_PORT:-8971}:8971"
+      # go2rtc RTSP restream.
+      - "${FRIGATE_BIND_IP:-127.0.0.1}:${FRIGATE_RTSP_PORT:-8554}:8554"
+      # WebRTC live view.
+      - "${FRIGATE_BIND_IP:-127.0.0.1}:${FRIGATE_WEBRTC_PORT:-8555}:8555/tcp"
+      - "${FRIGATE_BIND_IP:-127.0.0.1}:${FRIGATE_WEBRTC_PORT:-8555}:8555/udp"
+      # Port 5000 (unauthenticated API) is intentionally not published.
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+
+    volumes:
+      # config.yml (edited from the Frigate UI) and the SQLite DB.
+      # Node-local storage, never CephFS.
+      - ${FRIGATE_CONFIG_ROOT:-/opt/appdata/frigate/config}:/config
+      # Recordings, clips and snapshots.
+      - ${FRIGATE_MEDIA_ROOT:?FRIGATE_MEDIA_ROOT is required}:/media/frigate
+      # In-memory cache for recording segments.
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+
+    labels:
+      oht.stack: frigate
+      oht.owner: oht-lab
