@@ -1,0 +1,46 @@
+name: mornye
+
+services:
+  mornye:
+    image: ghcr.io/mornyeapp/mornye-python:${MORNYE_IMAGE_TAG:-sha-ed1c858}
+    container_name: mornye
+    restart: unless-stopped
+    # --host 0.0.0.0 is required inside a container; access is limited by the
+    # host port binding and the web token.
+    command: ["--web", "--host", "0.0.0.0", "--port", "8000"]
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MORNYE_BIND_IP:-127.0.0.1}:${MORNYE_PORT:-8085}:8000"
+
+    # A headless Chromium is started now and then and needs a larger /dev/shm.
+    shm_size: "1gb"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      # The entrypoint chowns the data dir and drops to PUID/PGID.
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      MORNYE_REGISTRIES: ${MORNYE_REGISTRIES:?MORNYE_REGISTRIES is required}
+      MORNYE_WEB_TOKEN: ${MORNYE_WEB_TOKEN:?MORNYE_WEB_TOKEN is required}
+      MORNYE_DOWNLOAD_DIR: /music
+      MORNYE_DATA_DIR: /config
+      MORNYE_PROGRESS_BARS: "0"
+      TS_MAX_CONCURRENT_BROWSERS: ${MORNYE_MAX_BROWSERS:-1}
+
+    volumes:
+      - ${MORNYE_DATA_ROOT:?MORNYE_DATA_ROOT is required}:/config
+      - ${MORNYE_MUSIC_ROOT:?MORNYE_MUSIC_ROOT is required}:/music
+
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+    labels:
+      oht.stack: mornye
+      oht.owner: oht-lab
