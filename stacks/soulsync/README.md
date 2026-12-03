@@ -7,14 +7,16 @@ Komodo.
 ## Deployment model
 
 - Mode: Docker Compose, single instance
-- Target: docker2
+- Target: docker4
 - Image: `boulderbadgedad/soulsync`, pinned by `SOULSYNC_IMAGE_TAG`
 - Reverse proxy: Caddy
 - Hostname: `soulsync.betlem.cloud` (private, local DNS only)
 - Host port: `8008`
 - App state: `${SOULSYNC_DATA_ROOT}` on node-local disk (SQLite, keep off
   CephFS)
-- Library: `${SOULSYNC_MEDIA_ROOT}` on CephFS
+- Library and download paths: `SOULSYNC_DOWNLOADS_DIR`, `SOULSYNC_STAGING_DIR`,
+  `SOULSYNC_LIBRARY_DIR`, `SOULSYNC_VIDEOS_DIR` (default: subfolders of
+  `${SOULSYNC_MEDIA_ROOT}`)
 - Resource limit: 2 CPU / 2 GiB (upstream default)
 
 `config/` under the app state holds account credentials and API keys, so

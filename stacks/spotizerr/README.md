@@ -6,14 +6,14 @@ music library tool deployed on OHT-LAB via Komodo.
 ## Deployment model
 
 - Mode: Docker Compose, single instance
-- Target: docker2
+- Target: docker4
 - Services: `spotizerr` (web UI + API), `spotizerr-redis` (task queue)
 - Reverse proxy: Caddy
 - Hostname: `spotizerr.betlem.cloud`
 - Host port: `7171`
 - App state: `${SPOTIZERR_DATA_ROOT}` on node-local disk (history is SQLite,
   keep off CephFS)
-- Library: `${SPOTIZERR_DOWNLOADS_ROOT}` on CephFS
+- Library: `${SPOTIZERR_DOWNLOADS_ROOT}`
 - Redis: local named volume (disposable queue state)
 
 The app state holds account credentials, so treat it as sensitive. It must
