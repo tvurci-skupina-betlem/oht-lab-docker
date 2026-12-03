@@ -10,9 +10,12 @@ OHT-LAB via Komodo.
   pve4 still runs with the iGPU disabled.
 - Image: `jellyfin/jellyfin`, pinned by `JELLYFIN_IMAGE_TAG`
 - Host port: `8096` on `192.168.50.201`
-- Hostname: `jellyfin.betlem.cloud` (LAN only). Streaming video through the
-  Cloudflare Tunnel is against Cloudflare's terms, so use Tailscale from
-  outside, never a public DNS record.
+- Hostname: `jellyfin.betlem.cloud`, public through the Cloudflare Tunnel
+  (Caddy → `192.168.50.201:8096`). In the LAN, Pi-hole sends it straight to
+  Caddy.
+- Risk accepted on 2026-12-03: Cloudflare's terms do not allow serving
+  mostly video through its proxy. If Cloudflare limits the account, move
+  Jellyfin to Tailscale or a DNS-only record with a port forward.
 
 ## Storage
 

@@ -6,6 +6,10 @@
 mqtt:
   enabled: false
 
+# Caddy terminates TLS; port 8971 serves plain HTTP behind it.
+tls:
+  enabled: false
+
 # OpenVINO on the N150 iGPU, with the SSDLite model bundled in the image.
 detectors:
   ov:

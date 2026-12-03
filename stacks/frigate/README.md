@@ -11,7 +11,9 @@ OHT-LAB via Komodo.
 - Host ports on `192.168.50.201`: `8971` (UI, with login), `8554` (RTSP
   restream), `8555` tcp/udp (WebRTC). Port `5000` (API without login) is
   not published.
-- Hostname: `frigate.betlem.cloud` (LAN only, Caddy → `192.168.50.201:8971`)
+- Hostname: `frigate.betlem.cloud`, public through the Cloudflare Tunnel
+  (Caddy → `http://192.168.50.201:8971`). `tls.enabled: false` in
+  `config.yml`, because Caddy terminates TLS.
 
 ## Storage
 
