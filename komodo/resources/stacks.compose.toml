@@ -657,6 +657,29 @@ NAVIDROME_LOG_LEVEL=info
 """
 
 [[stack]]
+name = "feishin"
+description = "Feishin web music player for Navidrome, public at player.betlem.cloud."
+tags = ["compose", "docker1", "music", "media", "ondra"]
+
+[stack.config]
+server = "docker1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/feishin"
+environment = """
+TZ=Europe/Prague
+FEISHIN_IMAGE_TAG=1.17.0
+FEISHIN_BIND_IP=192.168.50.201
+FEISHIN_PORT=9180
+FEISHIN_SERVER_NAME=Navidrome
+FEISHIN_SERVER_URL=https://music.betlem.cloud
+FEISHIN_LANGUAGE=cs
+"""
+
+[[stack]]
 name = "jellyfin"
 description = "Jellyfin media server on docker1 (pve1 iGPU), public at jellyfin.betlem.cloud."
 tags = ["compose", "docker1", "media", "ondra"]

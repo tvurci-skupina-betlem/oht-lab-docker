@@ -212,6 +212,11 @@
         href: https://music.betlem.cloud
         description: Music streaming
         siteMonitor: https://music.betlem.cloud/ping
+    - Feishin:
+        icon: feishin
+        href: https://player.betlem.cloud
+        description: Music player for Navidrome
+        siteMonitor: https://player.betlem.cloud
 
 - Downloads:
     - qBittorrent:
