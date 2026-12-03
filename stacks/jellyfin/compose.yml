@@ -1,0 +1,44 @@
+name: jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_IMAGE_TAG:-12.4}
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # The render group GID inside the Docker host (docker1: 104), so the
+    # unprivileged user can open /dev/dri/renderD128 for QSV/VA-API.
+    group_add:
+      - "${JELLYFIN_RENDER_GID:-104}"
+
+    security_opt:
+      - no-new-privileges:true
+
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+
+    ports:
+      - "${JELLYFIN_BIND_IP:-127.0.0.1}:${JELLYFIN_PORT:-8096}:8096"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_URL:-}
+
+    volumes:
+      # Config, SQLite DB and metadata. Node-local storage, never CephFS.
+      - ${JELLYFIN_CONFIG_ROOT:-/opt/appdata/jellyfin/config}:/config
+      # Transcode and image cache, safe to lose.
+      - ${JELLYFIN_CACHE_ROOT:-/opt/appdata/jellyfin/cache}:/cache
+      # Media library, read-only.
+      - ${JELLYFIN_MEDIA_ROOT:?JELLYFIN_MEDIA_ROOT is required}:/media:ro
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8096/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: jellyfin
+      oht.owner: oht-lab

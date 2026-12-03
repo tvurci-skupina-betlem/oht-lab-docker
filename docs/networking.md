@@ -30,6 +30,9 @@ reverse proxy routes, and tunnel dependencies here.
 | Dockge         | dockge.betlem.cloud       | docker2 | 5001      | 🔒       |
 | Technitium 1   | 192.168.50.105 (DNS :53)  | docker5 | 53, 5380  | LAN only |
 | Technitium 2   | 192.168.50.201 (DNS :53)  | docker1 | 53, 5380  | LAN only |
+| Jellyfin       | jellyfin.betlem.cloud     | docker1 | 8096      | 🔒       |
+| Frigate        | frigate.betlem.cloud      | docker1 | 8971      | 🔒       |
+| Frigate RTSP   | 192.168.50.201            | docker1 | 8554/8555 | LAN only |
 | Pi-hole 1      | 10.10.10.10               | CT 101  | 443       | 🔒       |
 | Pi-hole 2      | 10.10.10.11               | CT 301  | 443       | 🔒       |
 | Uptime Kuma    | uptimekuma.betlem.cloud   | docker2 | 3001      | 🔒       |
