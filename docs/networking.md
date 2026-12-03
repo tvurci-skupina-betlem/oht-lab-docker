@@ -29,6 +29,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Lidarr         | lidarr.betlem.cloud       | docker4 | 8686      | 🔒       |
 | slskd          | slskd.betlem.cloud        | docker4 | 5030      | 🔒       |
 | Explo          | explo.betlem.cloud        | docker4 | 7288      | 🔒       |
+| Mornye         | mornye.betlem.cloud       | docker4 | 8085      | 🔒       |
 | Feishin        | player.betlem.cloud       | docker1 | 9180      | 🔓       |
 | Komodo Core    | komodo.betlem.cloud       | docker2 | 9120      | 🔓       |
 | Dockge         | dockge.betlem.cloud       | docker2 | 5001      | 🔒       |

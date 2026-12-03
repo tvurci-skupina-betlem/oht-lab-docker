@@ -245,3 +245,8 @@
         href: https://explo.betlem.cloud
         description: Weekly music discovery
         siteMonitor: https://explo.betlem.cloud
+    - Mornye:
+        icon: mdi-music-box-multiple
+        href: https://mornye.betlem.cloud
+        description: Music downloads
+        siteMonitor: https://mornye.betlem.cloud/healthz
