@@ -657,6 +657,40 @@ NAVIDROME_LOG_LEVEL=info
 """
 
 [[stack]]
+name = "music-library"
+description = "Music library tools."
+tags = ["compose", "docker4", "music", "media", "ondra"]
+
+[stack.config]
+server = "docker4"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/music-library"
+environment = """
+TZ=Europe/Prague
+LIDARR_IMAGE_TAG=3.1.6.5079-ls51
+SLSKD_IMAGE_TAG=0.26.2
+MUSIC_LIBRARY_BIND_IP=192.168.50.204
+LIDARR_PORT=8686
+SLSKD_PORT=5030
+SLSKD_LISTEN_PORT=50300
+PUID=1000
+PGID=1000
+UMASK=002
+MUSIC_LIBRARY_APPDATA_ROOT=[[MEDIA_APPDATA_ROOT]]
+MUSIC_LIBRARY_MUSIC_ROOT=[[MEDIA_MUSIC_ROOT]]
+MUSIC_LIBRARY_DATA_ROOT=/mnt/tank/media
+SLSKD_SLSK_USERNAME=[[SLSKD_SLSK_USERNAME]]
+SLSKD_SLSK_PASSWORD=[[SLSKD_SLSK_PASSWORD]]
+SLSKD_WEB_USERNAME=admin
+SLSKD_WEB_PASSWORD=[[SLSKD_WEB_PASSWORD]]
+SLSKD_API_KEY=[[SLSKD_API_KEY]]
+"""
+
+[[stack]]
 name = "feishin"
 description = "Feishin web music player for Navidrome, public at player.betlem.cloud."
 tags = ["compose", "docker1", "music", "media", "ondra"]

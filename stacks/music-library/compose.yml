@@ -1,0 +1,79 @@
+name: music-library
+
+services:
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:${LIDARR_IMAGE_TAG:-3.1.6.5079-ls51}
+    container_name: lidarr
+    restart: unless-stopped
+    # linuxserver image: starts as root, drops to PUID/PGID.
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MUSIC_LIBRARY_BIND_IP:-127.0.0.1}:${LIDARR_PORT:-8686}:8686"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+
+    volumes:
+      # SQLite config DB, node-local storage.
+      - ${MUSIC_LIBRARY_APPDATA_ROOT:?MUSIC_LIBRARY_APPDATA_ROOT is required}/lidarr:/config
+      # Music library (root folder /music).
+      - ${MUSIC_LIBRARY_MUSIC_ROOT:?MUSIC_LIBRARY_MUSIC_ROOT is required}:/music
+      # Downloads, same path as in slskd.
+      - ${MUSIC_LIBRARY_DATA_ROOT:?MUSIC_LIBRARY_DATA_ROOT is required}:/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:8686/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: music-library
+      oht.owner: oht-lab
+
+  slskd:
+    image: slskd/slskd:${SLSKD_IMAGE_TAG:-0.26.2}
+    container_name: slskd
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    ports:
+      - "${MUSIC_LIBRARY_BIND_IP:-127.0.0.1}:${SLSKD_PORT:-5030}:5030"
+      # Peer listen port; forward it on the router for incoming connections.
+      - "${SLSKD_LISTEN_PORT:-50300}:${SLSKD_LISTEN_PORT:-50300}"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      SLSKD_SLSK_USERNAME: ${SLSKD_SLSK_USERNAME:?SLSKD_SLSK_USERNAME is required}
+      SLSKD_SLSK_PASSWORD: ${SLSKD_SLSK_PASSWORD:?SLSKD_SLSK_PASSWORD is required}
+      SLSKD_SLSK_LISTEN_PORT: ${SLSKD_LISTEN_PORT:-50300}
+      SLSKD_USERNAME: ${SLSKD_WEB_USERNAME:-admin}
+      SLSKD_PASSWORD: ${SLSKD_WEB_PASSWORD:?SLSKD_WEB_PASSWORD is required}
+      SLSKD_API_KEY: ${SLSKD_API_KEY:?SLSKD_API_KEY is required}
+      SLSKD_DOWNLOADS_DIR: /data/soulseek/complete
+      SLSKD_INCOMPLETE_DIR: /data/soulseek/incomplete
+      SLSKD_SHARED_DIR: /music
+      SLSKD_REMOTE_CONFIGURATION: "false"
+
+    volumes:
+      - ${MUSIC_LIBRARY_APPDATA_ROOT:?MUSIC_LIBRARY_APPDATA_ROOT is required}/slskd:/app
+      - ${MUSIC_LIBRARY_DATA_ROOT:?MUSIC_LIBRARY_DATA_ROOT is required}:/data
+      # Shared back to the network, read-only.
+      - ${MUSIC_LIBRARY_MUSIC_ROOT:?MUSIC_LIBRARY_MUSIC_ROOT is required}:/music:ro
+
+    labels:
+      oht.stack: music-library
+      oht.owner: oht-lab

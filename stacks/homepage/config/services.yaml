@@ -230,3 +230,13 @@
           password: "{{HOMEPAGE_VAR_QBITTORRENT_PASSWORD}}"
           enableLeechProgress: true
           enableLeechSize: true
+    - Lidarr:
+        icon: lidarr
+        href: https://lidarr.betlem.cloud
+        description: Music library
+        siteMonitor: https://lidarr.betlem.cloud/ping
+    - slskd:
+        icon: slskd
+        href: https://slskd.betlem.cloud
+        description: Soulseek client
+        siteMonitor: https://slskd.betlem.cloud/health
