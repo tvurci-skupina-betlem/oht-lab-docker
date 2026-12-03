@@ -27,18 +27,19 @@ services:
       SOULSYNC_LOG_LEVEL: ${SOULSYNC_LOG_LEVEL:-INFO}
 
     volumes:
-      # App state on docker2 local disk: config.json (holds service
+      # App state on node-local disk: config.json (holds service
       # credentials) and the SQLite databases. Keep SQLite off CephFS.
       - ${SOULSYNC_DATA_ROOT:-/opt/appdata/soulsync}/config:/app/config
       - ${SOULSYNC_DATA_ROOT:-/opt/appdata/soulsync}/data:/app/data
       - ${SOULSYNC_DATA_ROOT:-/opt/appdata/soulsync}/logs:/app/logs
       - ${SOULSYNC_DATA_ROOT:-/opt/appdata/soulsync}/scripts:/app/scripts
-      # Download input, staging and the finished library on CephFS.
-      - ${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/downloads:/app/downloads
-      - ${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/staging:/app/Staging
+      # Download input (shared with slskd), staging, the music library and
+      # music videos. Defaults keep everything under SOULSYNC_MEDIA_ROOT.
+      - ${SOULSYNC_DOWNLOADS_DIR:-${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/downloads}:/app/downloads
+      - ${SOULSYNC_STAGING_DIR:-${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/staging}:/app/Staging
       # Music library output. Set Settings -> Downloads -> Transfer to /app/Transfer.
-      - ${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/music:/app/Transfer
-      - ${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/music-videos:/app/MusicVideos
+      - ${SOULSYNC_LIBRARY_DIR:-${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/music}:/app/Transfer
+      - ${SOULSYNC_VIDEOS_DIR:-${SOULSYNC_MEDIA_ROOT:-/mnt/cephfs/appdata/soulsync}/music-videos}:/app/MusicVideos
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
