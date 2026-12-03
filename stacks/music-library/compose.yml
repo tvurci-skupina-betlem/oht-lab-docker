@@ -77,3 +77,72 @@ services:
     labels:
       oht.stack: music-library
       oht.owner: oht-lab
+
+  explo:
+    image: ghcr.io/lumepart/explo:${EXPLO_IMAGE_TAG:-v1.2.0}
+    container_name: explo
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MUSIC_LIBRARY_BIND_IP:-127.0.0.1}:${EXPLO_PORT:-7288}:7288"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      WEB_UI: "true"
+      UI_USERNAME: ${EXPLO_UI_USERNAME:-admin}
+      UI_PASSWORD: ${EXPLO_UI_PASSWORD:?EXPLO_UI_PASSWORD is required}
+      DISCOVERY_SERVICE: listenbrainz
+      LISTENBRAINZ_USER: ${EXPLO_LISTENBRAINZ_USER:?EXPLO_LISTENBRAINZ_USER is required}
+      LISTENBRAINZ_USER_TOKEN: ${EXPLO_LISTENBRAINZ_TOKEN:?EXPLO_LISTENBRAINZ_TOKEN is required}
+      EXPLO_SYSTEM: subsonic
+      SYSTEM_URL: ${EXPLO_SYSTEM_URL:?EXPLO_SYSTEM_URL is required}
+      SYSTEM_USERNAME: ${EXPLO_SYSTEM_USERNAME:?EXPLO_SYSTEM_USERNAME is required}
+      SYSTEM_PASSWORD: ${EXPLO_SYSTEM_PASSWORD:?EXPLO_SYSTEM_PASSWORD is required}
+      DOWNLOAD_SERVICES: ${EXPLO_DOWNLOAD_SERVICES:-slskd,youtube}
+      SLSKD_URL: http://slskd:5030
+      SLSKD_API_KEY: ${SLSKD_API_KEY:?SLSKD_API_KEY is required}
+      SLSKD_MIGRATE_DOWNLOADS: "true"
+      EXTENSIONS: flac,mp3
+
+    volumes:
+      # .env must exist as a file (the web UI writes schedules into it).
+      - ${MUSIC_LIBRARY_APPDATA_ROOT:?MUSIC_LIBRARY_APPDATA_ROOT is required}/explo/.env:/opt/explo/.env
+      - ${MUSIC_LIBRARY_APPDATA_ROOT:?MUSIC_LIBRARY_APPDATA_ROOT is required}/explo/config:/opt/explo/config
+      # Discovery tracks land in a subfolder of the library.
+      - ${MUSIC_LIBRARY_MUSIC_ROOT:?MUSIC_LIBRARY_MUSIC_ROOT is required}/explo:/data
+      - ${MUSIC_LIBRARY_DATA_ROOT:?MUSIC_LIBRARY_DATA_ROOT is required}/soulseek/complete:/slskd
+
+    depends_on:
+      - slskd
+
+    labels:
+      oht.stack: music-library
+      oht.owner: oht-lab
+
+  beets:
+    image: lscr.io/linuxserver/beets:${BEETS_IMAGE_TAG:-2.14.1-ls362}
+    container_name: beets
+    restart: unless-stopped
+    # Used interactively: docker exec -it -u abc beets beet ...
+
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+
+    volumes:
+      - ${MUSIC_LIBRARY_APPDATA_ROOT:?MUSIC_LIBRARY_APPDATA_ROOT is required}/beets:/config
+      - ${MUSIC_LIBRARY_MUSIC_ROOT:?MUSIC_LIBRARY_MUSIC_ROOT is required}:/music
+      - ${MUSIC_LIBRARY_DATA_ROOT:?MUSIC_LIBRARY_DATA_ROOT is required}:/data
+
+    labels:
+      oht.stack: music-library
+      oht.owner: oht-lab

@@ -240,3 +240,8 @@
         href: https://slskd.betlem.cloud
         description: Soulseek client
         siteMonitor: https://slskd.betlem.cloud/health
+    - Explo:
+        icon: mdi-compass-outline
+        href: https://explo.betlem.cloud
+        description: Weekly music discovery
+        siteMonitor: https://explo.betlem.cloud
