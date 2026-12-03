@@ -1,0 +1,27 @@
+name: feishin
+
+services:
+  feishin:
+    image: ghcr.io/jeffvli/feishin:${FEISHIN_IMAGE_TAG:-1.17.0}
+    container_name: feishin
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${FEISHIN_BIND_IP:-127.0.0.1}:${FEISHIN_PORT:-9180}:9180"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      # Pin the client to one server; users only enter their login.
+      SERVER_NAME: ${FEISHIN_SERVER_NAME:-Navidrome}
+      SERVER_TYPE: navidrome
+      SERVER_URL: ${FEISHIN_SERVER_URL:?FEISHIN_SERVER_URL is required}
+      SERVER_LOCK: "true"
+      ANALYTICS_DISABLED: "true"
+      FS_GENERAL_LANGUAGE: ${FEISHIN_LANGUAGE:-cs}
+
+    labels:
+      oht.stack: feishin
+      oht.owner: oht-lab

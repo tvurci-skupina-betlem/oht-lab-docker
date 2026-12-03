@@ -89,6 +89,9 @@
               url: https://music.betlem.cloud
               check-url: https://music.betlem.cloud/ping
               icon: di:navidrome
+            - title: Feishin
+              url: https://player.betlem.cloud
+              icon: di:feishin
             - title: Dockge
               url: https://dockge.betlem.cloud
               icon: di:dockge
