@@ -26,6 +26,9 @@ reverse proxy routes, and tunnel dependencies here.
 | Trek           | trek.betlem.cloud         | docker2 | 3000      | 🔓       |
 | SoulSync       | soulsync.betlem.cloud     | docker2 | 8008      | 🔒       |
 | Navidrome      | music.betlem.cloud        | docker4 | 4533      | 🔓       |
+| Lidarr         | lidarr.betlem.cloud       | docker4 | 8686      | 🔒       |
+| slskd          | slskd.betlem.cloud        | docker4 | 5030      | 🔒       |
+| Explo          | explo.betlem.cloud        | docker4 | 7288      | 🔒       |
 | Feishin        | player.betlem.cloud       | docker1 | 9180      | 🔓       |
 | Komodo Core    | komodo.betlem.cloud       | docker2 | 9120      | 🔓       |
 | Dockge         | dockge.betlem.cloud       | docker2 | 5001      | 🔒       |
