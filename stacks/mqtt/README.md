@@ -19,7 +19,7 @@ Komodo supplies these secrets. Usernames are fixed by `entrypoint.sh`:
 
 | Secret | Username | Access |
 | --- | --- | --- |
-| `MQTT_HOMEASSISTANT_PASSWORD` | `homeassistant` | Discovery, states and control |
+| `MQTT_HOMEASSISTANT_PASSWORD` | `homeassistant` | States and control |
 | `MQTT_ZIGBEE2MQTT_PASSWORD` | `zigbee2mqtt` | Zigbee topics and discovery |
 | `MQTT_FRIGATE_PASSWORD` | `frigate` | Frigate namespace only |
 | `MQTT_HEALTH_PASSWORD` | `healthcheck` | Health topic write only |
@@ -77,7 +77,8 @@ external monitoring and an operational response remain deployment requirements.
    Preserve `base_topic: zigbee2mqtt`, all device identities, database, network
    keys and radio settings. Keep ZHA disabled. Start only one Zigbee2MQTT.
    Allow discovery to republish and verify existing HA entity IDs and controls.
-8. Configure fixed, unique MQTT client IDs for the producers. Configure Frigate to use the same broker with its own account and TLS. Its
+8. Configure fixed, unique MQTT client IDs for the producers. Configure Frigate
+   to use the same broker with its own account and TLS. Its
    live configuration is outside this repo; back it up before editing. Check
    Frigate's default CA trust behavior for the installed version, events,
    snapshots and integration entities. Restart Frigate to republish state. No

@@ -8,3 +8,6 @@
 *.example text eol=lf
 .gitignore text eol=lf
 .gitattributes text eol=lf
+
+# MQTT config must also stay usable in Linux containers after Windows checkout.
+stacks/mqtt/config/* text eol=lf
