@@ -1,0 +1,11 @@
+[Unit]
+Description=Restrict MQTT Docker listener to OHT-LAB and tailnet
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/oht-mqtt-firewall
+RemainAfterExit=yes
+[Install]
+WantedBy=docker.service
