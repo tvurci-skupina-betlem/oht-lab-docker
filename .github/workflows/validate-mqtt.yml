@@ -1,0 +1,22 @@
+name: Validate MQTT
+
+on:
+  pull_request:
+    paths:
+      - 'stacks/mqtt/**'
+      - 'scripts/test-mqtt.sh'
+      - '.github/workflows/validate-mqtt.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'stacks/mqtt/**'
+      - 'scripts/test-mqtt.sh'
+      - '.github/workflows/validate-mqtt.yml'
+
+jobs:
+  broker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate broker authentication and persistence
+        run: sudo sh scripts/test-mqtt.sh

@@ -1,0 +1,51 @@
+name: mqtt
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:${MOSQUITTO_IMAGE_TAG:-2.0.22@sha256:81a6193ae693942a3231cd3ac52875b02b7e3a19da671b2fb4b55cc874c5b279}
+    container_name: mqtt
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${MQTT_BIND_IP:-127.0.0.1}:${MQTT_TLS_PORT:-8883}:8883"
+    extra_hosts:
+      # Test this broker with TLS hostname verification, independent of LAN DNS.
+      - "mqtt.betlem.cloud:127.0.0.1"
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      MQTT_HOMEASSISTANT_PASSWORD: ${MQTT_HOMEASSISTANT_PASSWORD:?required}
+      MQTT_ZIGBEE2MQTT_PASSWORD: ${MQTT_ZIGBEE2MQTT_PASSWORD:?required}
+      MQTT_FRIGATE_PASSWORD: ${MQTT_FRIGATE_PASSWORD:?required}
+      MQTT_HEALTH_PASSWORD: ${MQTT_HEALTH_PASSWORD:?required}
+    entrypoint: ["/bin/sh", "/mqtt-entrypoint.sh"]
+    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./entrypoint.sh:/mqtt-entrypoint.sh:ro
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./config/acl:/mosquitto/config/acl:ro
+      # CT 205 rootfs is on Ceph RBD and moves with the HA resource.
+      - ${MQTT_DATA_ROOT:-/opt/appdata/mqtt}/data:/mosquitto/data
+      # Provision and renew a CA-trusted certificate before deployment.
+      - ${MQTT_TLS_ROOT:-/opt/appdata/mqtt/tls}:/mosquitto/certs:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          timeout 8 mosquitto_pub -h mqtt.betlem.cloud -p 8883
+          --cafile /etc/ssl/certs/ca-certificates.crt
+          -u healthcheck -P "$${MQTT_HEALTH_PASSWORD}"
+          -q 1 -t health/mosquitto -n
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      oht.stack: mqtt
+      oht.owner: oht-lab

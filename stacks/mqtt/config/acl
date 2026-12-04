@@ -1,0 +1,20 @@
+# No default permissions; accounts cannot access other namespaces.
+user homeassistant
+topic read zigbee2mqtt/#
+topic write zigbee2mqtt/+/set
+topic write zigbee2mqtt/+/get
+topic write zigbee2mqtt/bridge/request/#
+topic readwrite frigate/#
+topic read homeassistant/#
+topic write homeassistant/status
+
+user zigbee2mqtt
+topic readwrite zigbee2mqtt/#
+topic write homeassistant/#
+topic read homeassistant/status
+
+user frigate
+topic readwrite frigate/#
+
+user healthcheck
+topic write health/mosquitto

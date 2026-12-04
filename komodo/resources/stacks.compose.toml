@@ -805,3 +805,38 @@ FRIGATE_WEBRTC_PORT=8555
 FRIGATE_CONFIG_ROOT=/opt/appdata/frigate/config
 FRIGATE_MEDIA_ROOT=/mnt/frigate
 """
+
+
+[[stack]]
+name = "mqtt"
+description = "Staged TLS MQTT broker on Proxmox HA CT 205; manual cutover required."
+tags = ["compose", "docker-ha1", "mqtt", "infra", "ondra"]
+
+[stack.config]
+server = "docker-ha1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/mqtt"
+auto_update = false
+poll_for_updates = false
+webhook_enabled = false
+config_files = [
+  { path = "entrypoint.sh", services = ["mosquitto"], requires = "Redeploy" },
+  { path = "config/mosquitto.conf", services = ["mosquitto"], requires = "Restart" },
+  { path = "config/acl", services = ["mosquitto"], requires = "Restart" },
+]
+environment = """
+TZ=Europe/Prague
+MOSQUITTO_IMAGE_TAG=2.0.22@sha256:81a6193ae693942a3231cd3ac52875b02b7e3a19da671b2fb4b55cc874c5b279
+MQTT_BIND_IP=192.168.50.205
+MQTT_TLS_PORT=8883
+MQTT_DATA_ROOT=/opt/appdata/mqtt
+MQTT_TLS_ROOT=/opt/appdata/mqtt/tls
+MQTT_HOMEASSISTANT_PASSWORD=[[MQTT_HOMEASSISTANT_PASSWORD]]
+MQTT_ZIGBEE2MQTT_PASSWORD=[[MQTT_ZIGBEE2MQTT_PASSWORD]]
+MQTT_FRIGATE_PASSWORD=[[MQTT_FRIGATE_PASSWORD]]
+MQTT_HEALTH_PASSWORD=[[MQTT_HEALTH_PASSWORD]]
+"""
