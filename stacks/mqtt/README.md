@@ -1,7 +1,7 @@
 # MQTT broker
 
-Preparation only: this stack does not replace the live HAOS broker until the
-cutover checklist is completed. No public DNS record or HTTP reverse proxy.
+Production since 2026-12-04: Home Assistant, Zigbee2MQTT and Frigate use this
+TLS broker. No public DNS record or HTTP reverse proxy.
 
 ## Placement and availability
 
@@ -11,7 +11,24 @@ cutover checklist is completed. No public DNS record or HTTP reverse proxy.
 - A node failure restarts the CT elsewhere, with an interruption. This is not
   a replicated broker cluster. Never run two brokers against this data directory.
 - Planned internal name: `mqtt.betlem.cloud`, TLS port 8883 only.
-- Existing HAOS Mosquitto remains the production broker during preparation.
+- Old HAOS Mosquitto remains running but unused during the rollback period.
+
+## Verified production state
+
+- GitOps resource follows merged `main`; the preparation commit pin is removed.
+- Home Assistant: `oht-homeassistant`, MQTT v5, system CA trust, hostname verified.
+- Zigbee2MQTT: `oht-zigbee2mqtt`, MQTT over TLS, original radio/network unchanged.
+- Frigate: `oht-frigate`, MQTT enabled with system CA trust.
+- All 48 previously active MQTT entities preserved. Restored-state light control
+  passed. Broker restart preserved a retained probe and all clients reconnected.
+- DNS A record `.205` exists in Technitium and both legacy Pi-holes. No public A.
+- Certificate expiry: 2027-03-04. Certbot DNS-01 renewal timer is enabled; a
+  staging renewal with the deployment hook succeeded.
+- Uptime Kuma monitor 62 checks TCP availability and is up. A separate push
+  monitor 63 is paused: automatic review blocked installation of a custom host
+  monitor, so certificate-expiry alerting is **not configured**. Renewal works;
+  do not represent the TCP monitor as a certificate or end-to-end MQTT check.
+- A node failover/restore test was not performed; this would also affect Shlink.
 
 ## Credentials and access
 
@@ -30,9 +47,9 @@ the injected environment; restrict that administrative access. Password changes
 require a broker restart, and connected clients must reconnect to reauthenticate.
 Existing HAOS-generated service accounts do not migrate to this broker.
 
-## TLS deployment gate
+## Certificate renewal and host setup
 
-Before first deployment, provision a publicly trusted certificate whose SAN
+For a new deployment, provision a publicly trusted certificate whose SAN
 includes `mqtt.betlem.cloud`, using DNS-01 without publishing the broker publicly.
 Provide a renewal process, expiry alert, and a broker reload after renewal.
 No ACME account, DNS credential or certificate material belongs in Git.
@@ -52,9 +69,9 @@ an authenticated QoS 1 publish. No dependency on LAN DNS for this check. Docker
 marks failures unhealthy but does not automatically restart an unhealthy process;
 external monitoring and an operational response remain deployment requirements.
 
-## Cutover checklist
+## Migration and rollback checklist
 
-1. Merge the reviewed PR, then point the staged Komodo stack at `main` with no
+1. For a future deployment, point the Komodo stack at reviewed `main` with no
    feature commit pin. Keep automatic deployment and image updates off.
 2. Verify CT 205 backup, free storage, quorum, shared storage, fencing and current
    HA node placement. A planned failover test affects other CT 205 services;
@@ -122,3 +139,37 @@ are never production credentials. TLS files and secrets are mandatory at runtime
 
 References: [Mosquitto configuration](https://mosquitto.org/man/mosquitto-conf-5.html),
 [Frigate integration](https://docs.frigate.video/integrations/home-assistant/).
+
+## Host files outside Docker Compose
+
+The host is Debian 13 inside CT 205. Install distro packages `certbot` and
+`python3-certbot-dns-cloudflare`. The DNS-01 credential is in
+`/etc/letsencrypt/cloudflare.ini`, root-only mode 600, and is not in Git.
+It is currently the existing Caddy zone DNS credential, securely copied during
+provisioning. A separately scoped renewal token is a future improvement.
+
+Certificate issue uses domain `mqtt.betlem.cloud`, a 45-second DNS propagation
+wait and the DNS-01 plugin. `certbot.timer` is enabled. Reproduce the hook and
+firewall from the checked-in host files:
+
+```sh
+install -m 750 host/deploy-certificate.sh \
+  /etc/letsencrypt/renewal-hooks/deploy/50-mqtt
+install -m 750 host/firewall.sh /usr/local/sbin/oht-mqtt-firewall
+install -m 644 host/oht-mqtt-firewall.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now oht-mqtt-firewall.service
+/etc/letsencrypt/renewal-hooks/deploy/50-mqtt
+certbot renew --cert-name mqtt.betlem.cloud --dry-run --run-deploy-hooks
+```
+
+The firewall applies only to forwarded connections originally destined for
+`192.168.50.205:8883`. It allows the LAN and tailnet, including established return
+traffic, and drops other sources. It does not modify SSH or other Docker ports.
+The systemd unit reapplies it with Docker, including after HA node relocation.
+
+Backups before cutover: HA full backup `23bb421a` and today's CT 205 NAS backup.
+Original MQTT settings and retained-message export are in the private operator
+working directory on OHT-5, outside Git and Obsidian. Do not copy their values
+into issues or documentation. Frigate's original runtime config is also on its
+host as `config.yml.before-mqtt-20261204`.
