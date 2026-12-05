@@ -823,6 +823,7 @@ run_directory = "stacks/immich"
 environment = """
 TZ=Europe/Prague
 IMMICH_VERSION=v3.4.2
+IMMICH_ML_VERSION=v3.4.1
 IMMICH_BIND_IP=192.168.50.201
 IMMICH_PORT=2283
 IMMICH_UPLOAD_ROOT=/mnt/immich

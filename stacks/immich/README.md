@@ -10,7 +10,10 @@ via Komodo.
 - Images: `immich-server`, `immich-machine-learning` (`-openvino`),
   Valkey and the Immich Postgres image. `IMMICH_VERSION` pins the release;
   the Valkey and Postgres digests come from that release's
-  `docker-compose.yml`.
+  `docker-compose.yml`. `IMMICH_ML_VERSION` overrides the tag of the
+  machine learning image. It is `v3.4.1` for now, because upstream did not
+  publish `v3.4.2-openvino` (immich-app/immich#33470) and v3.4.2 has no
+  machine learning changes. Remove it on the next upgrade.
 - Host port: `192.168.50.201:2283`
 - Hostname: `immich.betlem.cloud`. In the LAN it resolves to Caddy
   directly (split horizon). From the internet it goes through the

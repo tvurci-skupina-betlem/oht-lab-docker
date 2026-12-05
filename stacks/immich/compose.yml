@@ -40,7 +40,9 @@ services:
   immich-machine-learning:
     container_name: immich_machine_learning
     # OpenVINO build: smart search and face recognition on the Intel iGPU.
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:?IMMICH_VERSION is required}-openvino
+    # IMMICH_ML_VERSION may lag behind IMMICH_VERSION when upstream skips an
+    # -openvino build (v3.4.2: immich-app/immich#33470, no ML changes).
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_ML_VERSION:-${IMMICH_VERSION:?IMMICH_VERSION is required}}-openvino
     restart: always
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128
