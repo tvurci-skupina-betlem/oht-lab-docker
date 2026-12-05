@@ -808,6 +808,34 @@ FRIGATE_MEDIA_ROOT=/mnt/frigate
 
 
 [[stack]]
+name = "immich"
+description = "Immich photo library on docker1 (pve1 hdd/immich, OpenVINO), public at immich.betlem.cloud."
+tags = ["compose", "docker1", "photos", "media", "ondra"]
+
+[stack.config]
+server = "docker1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/immich"
+environment = """
+TZ=Europe/Prague
+IMMICH_VERSION=v3.4.2
+IMMICH_BIND_IP=192.168.50.201
+IMMICH_PORT=2283
+IMMICH_UPLOAD_ROOT=/mnt/immich
+IMMICH_DB_ROOT=/opt/appdata/immich/postgres
+IMMICH_MODEL_CACHE_ROOT=/opt/appdata/immich/model-cache
+IMMICH_ML_MODEL_TTL=300
+DB_PASSWORD=[[IMMICH_DB_PASSWORD]]
+DB_USERNAME=postgres
+DB_DATABASE_NAME=immich
+"""
+
+
+[[stack]]
 name = "mqtt"
 description = "Staged TLS MQTT broker on Proxmox HA CT 205; manual cutover required."
 tags = ["compose", "docker-ha1", "mqtt", "infra", "ondra"]
