@@ -17,6 +17,33 @@ Deployed on OHT-LAB via Komodo.
 - OCR: `ces+eng`. The Czech language pack is installed at container start
   (`PAPERLESS_OCR_LANGUAGES`), so the first start needs internet access.
 
+## AI
+
+Paperless has built-in AI: suggestions for title, tags, correspondent and
+document type, and a chat over documents. The models run in Ollama on OHT-5
+(`192.168.50.44`, RTX 2060 SUPER 8 GB), not on docker1.
+
+- LLM: `qwen3.5-paperless`, a local Ollama variant of `qwen3.5:9b` with
+  `num_ctx 8192` and `temperature 0.2`. It is reached through the
+  OpenAI-compatible endpoint (`openai-like`), because only that endpoint
+  accepts `reasoning_effort: none`. With thinking on, one suggestion takes
+  about a minute instead of a few seconds.
+- Embeddings: `bge-m3` through the native Ollama API. The LLM index is
+  rebuilt nightly at 02:10 (`PAPERLESS_LLM_INDEX_TASK_CRON`).
+- OHT-5 is a desktop. When it is off, AI suggestions and chat fail, but
+  consumption and OCR keep working.
+- On OHT-5: `OLLAMA_HOST=0.0.0.0:11434` (user environment) and a Windows
+  Firewall rule that allows TCP 11434 only from `192.168.50.201`.
+- Recreate the model variant:
+
+  ```text
+  FROM qwen3.5:9b
+  PARAMETER num_ctx 8192
+  PARAMETER temperature 0.2
+  ```
+
+  `ollama create qwen3.5-paperless -f Modelfile`
+
 ## Storage
 
 pve1 ZFS `hdd/paperless` (zstd, `xattr=sa`, quota 500G) is passed to
