@@ -172,8 +172,9 @@ certbot renew --cert-name mqtt.betlem.cloud --dry-run --run-deploy-hooks
 ```
 
 The firewall applies only to forwarded connections originally destined for
-`192.168.50.205:8883` or the Zigbee2MQTT frontend on `192.168.50.205:8099`. It allows the LAN and tailnet, including established return
-traffic, and drops other sources. It does not modify SSH or other Docker ports.
+`192.168.50.205:8883` or the Zigbee2MQTT frontend on `192.168.50.205:8099`.
+It allows the LAN and tailnet, including established return traffic, and drops
+other sources. It does not modify SSH or other Docker ports.
 The systemd unit reapplies it with Docker, including after HA node relocation.
 
 Backups before cutover: HA full backup `23bb421a` and today's CT 205 NAS backup.
