@@ -899,3 +899,31 @@ Z2M_DATA_ROOT=/opt/appdata/zigbee2mqtt
 MQTT_ZIGBEE2MQTT_PASSWORD=[[MQTT_ZIGBEE2MQTT_PASSWORD]]
 Z2M_FRONTEND_AUTH_TOKEN=[[Z2M_FRONTEND_AUTH_TOKEN]]
 """
+
+[[stack]]
+name = "paperless"
+description = "Paperless-ngx document archive on docker1 (pve1 hdd/paperless), public at paperless.betlem.cloud."
+tags = ["compose", "docker1", "documents", "ondra"]
+
+[stack.config]
+server = "docker1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/paperless"
+environment = """
+TZ=Europe/Prague
+PAPERLESS_VERSION=3.5.1
+PAPERLESS_URL=https://paperless.betlem.cloud
+PAPERLESS_BIND_IP=192.168.50.201
+PAPERLESS_PORT=8010
+PAPERLESS_ROOT=/mnt/paperless
+PAPERLESS_APPDATA_ROOT=/opt/appdata/paperless
+PAPERLESS_UID=1000
+PAPERLESS_GID=1000
+PAPERLESS_TRUSTED_PROXIES=192.168.50.115
+PAPERLESS_SECRET_KEY=[[PAPERLESS_SECRET_KEY]]
+PAPERLESS_DBPASS=[[PAPERLESS_DB_PASSWORD]]
+"""

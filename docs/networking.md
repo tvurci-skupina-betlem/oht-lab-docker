@@ -38,6 +38,8 @@ reverse proxy routes, and tunnel dependencies here.
 | Jellyfin       | jellyfin.betlem.cloud     | docker1 | 8096      | 🔓       |
 | Frigate        | frigate.betlem.cloud      | docker1 | 8971      | 🔓       |
 | Frigate RTSP   | 192.168.50.201            | docker1 | 8554/8555 | LAN only |
+| Immich         | immich.betlem.cloud       | docker1 | 2283      | 🔓       |
+| Paperless-ngx  | paperless.betlem.cloud    | docker1 | 8010      | 🔓       |
 | Pi-hole 1      | 10.10.10.10               | CT 101  | 443       | 🔒       |
 | Pi-hole 2      | 10.10.10.11               | CT 301  | 443       | 🔒       |
 | Uptime Kuma    | uptimekuma.betlem.cloud   | docker2 | 3001      | 🔒       |
