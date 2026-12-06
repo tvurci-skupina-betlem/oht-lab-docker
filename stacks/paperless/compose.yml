@@ -1,0 +1,127 @@
+name: paperless
+
+# Based on docker/compose/docker-compose.postgres-tika.yml of the pinned
+# Paperless-ngx release (https://github.com/paperless-ngx/paperless-ngx).
+# Keep PAPERLESS_VERSION, Postgres, Gotenberg and Tika in step with it.
+
+services:
+  broker:
+    container_name: paperless-broker
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    networks:
+      - backend
+    volumes:
+      - ${PAPERLESS_APPDATA_ROOT:-/opt/appdata/paperless}/valkey:/data
+    labels:
+      oht.stack: paperless
+      oht.owner: oht-lab
+
+  db:
+    container_name: paperless-db
+    image: docker.io/library/postgres:${PAPERLESS_POSTGRES_VERSION:-18}
+    restart: unless-stopped
+    networks:
+      - backend
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PAPERLESS_DBPASS:?PAPERLESS_DBPASS is required}
+    volumes:
+      # Node-local NVMe. Never CephFS or another network share.
+      # Postgres 18 keeps its data in a versioned subdirectory of this path.
+      - ${PAPERLESS_APPDATA_ROOT:-/opt/appdata/paperless}/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    labels:
+      oht.stack: paperless
+      oht.owner: oht-lab
+
+  webserver:
+    container_name: paperless-webserver
+    image: ghcr.io/paperless-ngx/paperless-ngx:${PAPERLESS_VERSION:?PAPERLESS_VERSION is required}
+    restart: unless-stopped
+    networks:
+      - backend
+      - document-processing
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+      gotenberg:
+        condition: service_started
+      tika:
+        condition: service_started
+    ports:
+      - "${PAPERLESS_BIND_IP:-127.0.0.1}:${PAPERLESS_PORT:-8010}:8000"
+    volumes:
+      # pve1 ZFS hdd/paperless: documents, search index, consume and export.
+      - ${PAPERLESS_ROOT:?PAPERLESS_ROOT is required}/data:/usr/src/paperless/data
+      - ${PAPERLESS_ROOT:?PAPERLESS_ROOT is required}/media:/usr/src/paperless/media
+      - ${PAPERLESS_ROOT:?PAPERLESS_ROOT is required}/consume:/usr/src/paperless/consume
+      - ${PAPERLESS_ROOT:?PAPERLESS_ROOT is required}/export:/usr/src/paperless/export
+    environment:
+      USERMAP_UID: ${PAPERLESS_UID:-1000}
+      USERMAP_GID: ${PAPERLESS_GID:-1000}
+      PAPERLESS_URL: ${PAPERLESS_URL:?PAPERLESS_URL is required}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?PAPERLESS_SECRET_KEY is required}
+      PAPERLESS_TIME_ZONE: ${TZ:-Europe/Prague}
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBPASS: ${PAPERLESS_DBPASS:?PAPERLESS_DBPASS is required}
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+      # OCR: Czech first, English second. ces is not in the image by default.
+      PAPERLESS_OCR_LANGUAGES: ${PAPERLESS_OCR_LANGUAGES:-ces}
+      PAPERLESS_OCR_LANGUAGE: ${PAPERLESS_OCR_LANGUAGE:-ces+eng}
+      # Readable layout on disk, so documents survive without the database.
+      PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ created }} {{ title }}"
+      PAPERLESS_CONSUMER_RECURSIVE: "true"
+      # Caddy is the only reverse proxy in front of Paperless.
+      PAPERLESS_TRUSTED_PROXIES: ${PAPERLESS_TRUSTED_PROXIES:-192.168.50.115}
+      PAPERLESS_USE_X_FORWARD_HOST: "true"
+      PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO", "https"]'
+      # The N150 node is shared with Immich, Jellyfin and Frigate.
+      PAPERLESS_TASK_WORKERS: ${PAPERLESS_TASK_WORKERS:-1}
+      PAPERLESS_THREADS_PER_WORKER: ${PAPERLESS_THREADS_PER_WORKER:-2}
+      PAPERLESS_WEBSERVER_WORKERS: ${PAPERLESS_WEBSERVER_WORKERS:-1}
+    labels:
+      oht.stack: paperless
+      oht.owner: oht-lab
+
+  gotenberg:
+    container_name: paperless-gotenberg
+    image: docker.io/gotenberg/gotenberg:${PAPERLESS_GOTENBERG_VERSION:-8.38}
+    restart: unless-stopped
+    networks:
+      - document-processing
+    # The Chromium route converts .eml files. Block external content such as
+    # tracking pixels and JavaScript.
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=^file:///tmp/.*"
+    labels:
+      oht.stack: paperless
+      oht.owner: oht-lab
+
+  tika:
+    container_name: paperless-tika
+    image: docker.io/apache/tika:${PAPERLESS_TIKA_VERSION:-3.3.1.0}
+    restart: unless-stopped
+    networks:
+      - document-processing
+    labels:
+      oht.stack: paperless
+      oht.owner: oht-lab
+
+networks:
+  backend:
+  document-processing:
+    internal: true
