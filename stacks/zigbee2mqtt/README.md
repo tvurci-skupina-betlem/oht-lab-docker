@@ -42,8 +42,12 @@ redeployed once with this network before Zigbee2MQTT can start.
 network key, PAN ID and device names. Do not regenerate or commit it.
 `configuration.example.yaml` shows its expected shape.
 
-Environment variables in `compose.yml` override the MQTT, serial, frontend and
-Home Assistant settings and are not written back to the file.
+Environment variables in `compose.yml` override the MQTT, serial, frontend,
+Home Assistant and log settings. Zigbee2MQTT 2.x writes them into
+`configuration.yaml` at every start (`onboarding.js`, "initial writing of
+`ZIGBEE2MQTT_CONFIG_*` ENVs"), so the data directory holds the broker password
+and the frontend token in plain text. Changing a Komodo secret takes effect at
+the next start. The directory is secret anyway because of the network key.
 
 | Komodo secret | Use |
 | --- | --- |
@@ -83,8 +87,9 @@ Home Assistant settings and are not written back to the file.
    `/opt/appdata/zigbee2mqtt/data`. Use the Terminal & SSH or Samba add-on, or
    a partial backup of the HA configuration folder. Keep an untouched copy in
    `/opt/appdata/zigbee2mqtt/haos-copy-<date>` for rollback.
-4. In the copied `configuration.yaml`, delete only `mqtt.password`. Leave the
-   network key, PAN IDs, channel and devices exactly as they are.
+4. In the copied `configuration.yaml`, delete only `mqtt.password`. The
+   container writes the Komodo value back at start. Leave the network key,
+   PAN IDs, channel and devices exactly as they are.
 5. Set ownership and the marker:
 
    ```sh
@@ -95,7 +100,9 @@ Home Assistant settings and are not written back to the file.
 
 6. Deploy the `zigbee2mqtt` stack in Komodo and follow the log for
    `Connected to MQTT server`, the coordinator firmware line,
-   `Currently 5 devices are joined` and `Zigbee2MQTT started`.
+   `Currently N devices are joined` and `Zigbee2MQTT started`. N must match
+   the device count the add-on frontend showed before step 1. The
+   configuration lists more devices than are joined; that is expected.
 
 ## Verification
 
@@ -115,6 +122,9 @@ Home Assistant settings and are not written back to the file.
    Remove `.haos-addon-disabled`.
 2. If devices were paired, renamed or removed after cutover, copy the current
    data directory back to the add-on, otherwise keep the add-on data as is.
+   A copied-back `configuration.yaml` carries the container values: set
+   `frontend.port` back to `8099` and remove `advanced.log_directory` and
+   `advanced.log_output` before starting the add-on.
 3. In HA, start the add-on and turn **Start on boot** and **Watchdog** back on.
 4. Verify entities and control as above. Never enable ZHA as a rollback.
 
@@ -125,6 +135,24 @@ Home Assistant settings and are not written back to the file.
 - Add an Uptime Kuma HTTP monitor for the frontend and, ideally, an MQTT check
   that `zigbee2mqtt/bridge/state` is `online`.
 - Retire the old HAOS Mosquitto separately, per `stacks/mqtt/README.md`.
+
+## Logs
+
+Zigbee2MQTT logs to stdout only (`advanced.log_output: ["console"]`). Read them
+in Komodo or with `docker logs zigbee2mqtt`. Docker's `local` driver keeps
+three rotated 10 MB files per container. They survive restarts but not a
+redeploy, which recreates the container. Losing them is acceptable: the
+network state lives in the data directory, not in the logs.
+
+The add-on configuration sets `advanced.log_directory` to a `/config` path that
+does not exist in the container, so `compose.yml` points it to
+`/app/data/log/%TIMESTAMP%`. Nothing is written there unless file output is
+enabled again.
+
+For central log collection later, a collector on CT 205 (Promtail, Alloy,
+Vector) can read container logs from the Docker API without changing this
+stack. Switching `advanced.log_console_json` to `true` then makes the lines
+easier to parse.
 
 ## Backups
 

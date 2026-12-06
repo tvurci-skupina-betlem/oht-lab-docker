@@ -17,7 +17,8 @@ services:
     environment:
       TZ: ${TZ:-Europe/Prague}
       ZIGBEE2MQTT_DATA: /app/data
-      # Environment overrides win over configuration.yaml and are not written back.
+      # Environment overrides win over configuration.yaml. Zigbee2MQTT 2.x writes
+      # them into the file at every start, including the password and token.
       ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtts://mqtt.betlem.cloud:8883
       ZIGBEE2MQTT_CONFIG_MQTT_USER: zigbee2mqtt
       ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD: ${MQTT_ZIGBEE2MQTT_PASSWORD:?required}
@@ -29,6 +30,12 @@ services:
       ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: "true"
       ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: "8080"
       ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN: ${Z2M_FRONTEND_AUTH_TOKEN:?required}
+      # Log to stdout only. Docker keeps and rotates it (logging below), and a
+      # cluster log collector can read it from the Docker API later. The add-on
+      # config points log_directory at /config, which does not exist here, so any
+      # file logging enabled later stays inside the data volume.
+      ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT: '["console"]'
+      ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_DIRECTORY: /app/data/log/%TIMESTAMP%
     ports:
       - "${Z2M_BIND_IP:-127.0.0.1}:${Z2M_FRONTEND_PORT:-8099}:8080"
     volumes:
