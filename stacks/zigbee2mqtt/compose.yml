@@ -1,0 +1,62 @@
+name: zigbee2mqtt
+
+services:
+  zigbee2mqtt:
+    image: ghcr.io/koenkk/zigbee2mqtt:${Z2M_IMAGE_TAG:-2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a}
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Refuse to start without the migrated network data and the operator marker
+    # confirming the HAOS add-on is stopped. The coordinator takes one client only.
+    entrypoint: ["/bin/sh", "/z2m-entrypoint.sh"]
+    command: ["/sbin/tini", "--", "node", "index.js"]
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      ZIGBEE2MQTT_DATA: /app/data
+      # Environment overrides win over configuration.yaml and are not written back.
+      ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtts://mqtt.betlem.cloud:8883
+      ZIGBEE2MQTT_CONFIG_MQTT_USER: zigbee2mqtt
+      ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD: ${MQTT_ZIGBEE2MQTT_PASSWORD:?required}
+      ZIGBEE2MQTT_CONFIG_MQTT_CLIENT_ID: oht-zigbee2mqtt
+      ZIGBEE2MQTT_CONFIG_MQTT_BASE_TOPIC: zigbee2mqtt
+      ZIGBEE2MQTT_CONFIG_SERIAL_PORT: ${Z2M_SERIAL_PORT:-tcp://192.168.50.109:7638}
+      ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: zstack
+      ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED: "true"
+      ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED: "true"
+      ZIGBEE2MQTT_CONFIG_FRONTEND_PORT: "8080"
+      ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN: ${Z2M_FRONTEND_AUTH_TOKEN:?required}
+    ports:
+      - "${Z2M_BIND_IP:-127.0.0.1}:${Z2M_FRONTEND_PORT:-8099}:8080"
+    volumes:
+      - ./entrypoint.sh:/z2m-entrypoint.sh:ro
+      # CT 205 rootfs is on Ceph RBD and moves with the HA resource.
+      - ${Z2M_DATA_ROOT:-/opt/appdata/zigbee2mqtt}/data:/app/data
+    networks:
+      - default
+      # Shared with the mqtt stack: Docker DNS resolves mqtt.betlem.cloud to the
+      # broker container, so TLS hostname checks pass without hairpinning
+      # through the host firewall, which drops Docker bridge sources.
+      - mqtt
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      oht.stack: zigbee2mqtt
+      oht.owner: oht-lab
+
+networks:
+  mqtt:
+    name: oht-mqtt
+    external: true

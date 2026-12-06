@@ -1,0 +1,27 @@
+# Shape of /opt/appdata/zigbee2mqtt/data/configuration.yaml after migration.
+# The real file is copied from the HAOS add-on and never committed: it holds
+# the Zigbee network key. Values marked "env" are overridden from compose.yml.
+version: 5
+mqtt:
+  base_topic: zigbee2mqtt          # env; must stay unchanged for HA entities
+  server: mqtts://mqtt.betlem.cloud:8883   # env
+  user: zigbee2mqtt                # env
+  # password: removed; injected from Komodo secret MQTT_ZIGBEE2MQTT_PASSWORD
+serial:
+  port: tcp://192.168.50.109:7638  # env; SLZB-MR1
+  adapter: zstack                  # env
+  baudrate: 115200
+  rtscts: false
+advanced:
+  log_level: info
+  channel: 11
+  network_key: [ ... ]             # keep from HAOS, never GENERATE
+  pan_id: ...                      # keep from HAOS
+  ext_pan_id: [ ... ]              # keep from HAOS
+frontend:
+  enabled: true                    # env
+  port: 8080                       # env; published as 192.168.50.205:8099
+  # auth_token: injected from Komodo secret Z2M_FRONTEND_AUTH_TOKEN
+homeassistant:
+  enabled: true                    # env
+devices: {}                        # keep from HAOS: friendly names, descriptions

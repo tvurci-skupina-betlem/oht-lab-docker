@@ -869,3 +869,33 @@ MQTT_ZIGBEE2MQTT_PASSWORD=[[MQTT_ZIGBEE2MQTT_PASSWORD]]
 MQTT_FRIGATE_PASSWORD=[[MQTT_FRIGATE_PASSWORD]]
 MQTT_HEALTH_PASSWORD=[[MQTT_HEALTH_PASSWORD]]
 """
+
+[[stack]]
+name = "zigbee2mqtt"
+description = "Zigbee2MQTT on Proxmox HA CT 205, SLZB-MR1 over TCP; manual cutover from the HAOS add-on required."
+tags = ["compose", "docker-ha1", "zigbee", "mqtt", "infra", "ondra"]
+
+[stack.config]
+server = "docker-ha1"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/zigbee2mqtt"
+auto_update = false
+poll_for_updates = false
+webhook_enabled = false
+config_files = [
+  { path = "entrypoint.sh", services = ["zigbee2mqtt"], requires = "Redeploy" },
+]
+environment = """
+TZ=Europe/Prague
+Z2M_IMAGE_TAG=2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
+Z2M_BIND_IP=192.168.50.205
+Z2M_FRONTEND_PORT=8099
+Z2M_SERIAL_PORT=tcp://192.168.50.109:7638
+Z2M_DATA_ROOT=/opt/appdata/zigbee2mqtt
+MQTT_ZIGBEE2MQTT_PASSWORD=[[MQTT_ZIGBEE2MQTT_PASSWORD]]
+Z2M_FRONTEND_AUTH_TOKEN=[[Z2M_FRONTEND_AUTH_TOKEN]]
+"""

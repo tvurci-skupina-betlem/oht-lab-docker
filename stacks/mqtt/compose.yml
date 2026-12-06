@@ -21,6 +21,13 @@ services:
       MQTT_HEALTH_PASSWORD: ${MQTT_HEALTH_PASSWORD:?required}
     entrypoint: ["/bin/sh", "/mqtt-entrypoint.sh"]
     command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    networks:
+      default:
+      clients:
+        # Same-host clients (zigbee2mqtt) reach the broker by its TLS name
+        # without hairpinning through the host firewall.
+        aliases:
+          - mqtt.betlem.cloud
     volumes:
       - ./entrypoint.sh:/mqtt-entrypoint.sh:ro
       - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
@@ -49,3 +56,7 @@ services:
     labels:
       oht.stack: mqtt
       oht.owner: oht-lab
+
+networks:
+  clients:
+    name: oht-mqtt
