@@ -1,5 +1,5 @@
 [Unit]
-Description=Restrict MQTT Docker listener to OHT-LAB and tailnet
+Description=Restrict MQTT and Zigbee2MQTT Docker listeners to OHT-LAB and tailnet
 After=docker.service
 Requires=docker.service
 PartOf=docker.service

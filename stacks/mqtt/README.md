@@ -30,6 +30,14 @@ TLS broker. No public DNS record or HTTP reverse proxy.
   do not represent the TCP monitor as a certificate or end-to-end MQTT check.
 - A node failover/restore test was not performed; this would also affect Shlink.
 
+## Same-host clients
+
+The broker is also attached to the external Docker network `oht-mqtt` with
+the alias `mqtt.betlem.cloud`. Containers on `docker-ha1`, such as
+`zigbee2mqtt`, use it because the host firewall drops Docker bridge sources
+that connect to the published port. TLS and hostname checks are unchanged.
+Redeploy this stack after changing the network; all clients reconnect.
+
 ## Credentials and access
 
 Komodo supplies these secrets. Usernames are fixed by `entrypoint.sh`:
@@ -164,7 +172,7 @@ certbot renew --cert-name mqtt.betlem.cloud --dry-run --run-deploy-hooks
 ```
 
 The firewall applies only to forwarded connections originally destined for
-`192.168.50.205:8883`. It allows the LAN and tailnet, including established return
+`192.168.50.205:8883` or the Zigbee2MQTT frontend on `192.168.50.205:8099`. It allows the LAN and tailnet, including established return
 traffic, and drops other sources. It does not modify SSH or other Docker ports.
 The systemd unit reapplies it with Docker, including after HA node relocation.
 
