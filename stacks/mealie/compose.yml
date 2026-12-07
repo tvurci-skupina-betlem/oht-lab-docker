@@ -1,0 +1,32 @@
+name: mealie
+
+services:
+  app:
+    container_name: mealie
+    image: ghcr.io/mealie-recipes/mealie:${MEALIE_VERSION:?MEALIE_VERSION is required}
+    restart: unless-stopped
+    ports:
+      - "${MEALIE_BIND_IP:-127.0.0.1}:${MEALIE_PORT:-9925}:9000"
+    volumes:
+      # Keep state outside the Komodo Git checkout, which can be re-cloned.
+      # Local disk on docker2, not CephFS: Mealie uses SQLite here.
+      - ${MEALIE_DATA_ROOT:-/opt/appdata/mealie}:/app/data
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${MEALIE_UID:-1000}
+      PGID: ${MEALIE_GID:-1000}
+      BASE_URL: ${MEALIE_BASE_URL:?MEALIE_BASE_URL is required}
+      ALLOW_SIGNUP: ${MEALIE_ALLOW_SIGNUP:-false}
+      DB_ENGINE: sqlite
+      # Small household app on a shared 3-core node.
+      MAX_WORKERS: ${MEALIE_MAX_WORKERS:-1}
+      WEB_CONCURRENCY: ${MEALIE_WEB_CONCURRENCY:-1}
+      # Optional: OpenAI for recipe import from images and ingredient parsing.
+      OPENAI_API_KEY: ${MEALIE_OPENAI_API_KEY:-}
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    labels:
+      oht.stack: mealie
+      oht.owner: oht-lab
