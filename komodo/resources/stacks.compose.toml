@@ -29,6 +29,31 @@ OIDC_DISPLAY_NAME="Google"
 """
 
 [[stack]]
+name = "mealie"
+description = "Mealie recipe manager on docker2, public at kucharka.betlem.cloud."
+tags = ["compose", "docker2", "recipes", "ondra"]
+
+[stack.config]
+server = "docker2"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/mealie"
+environment = """
+TZ=Europe/Prague
+MEALIE_VERSION=v3.32.0
+MEALIE_BASE_URL=https://kucharka.betlem.cloud
+MEALIE_BIND_IP=192.168.50.202
+MEALIE_PORT=9925
+MEALIE_DATA_ROOT=/opt/appdata/mealie
+MEALIE_UID=1000
+MEALIE_GID=1000
+MEALIE_ALLOW_SIGNUP=false
+"""
+
+[[stack]]
 name = "netbox"
 description = "Network source-of-truth and IPAM/DCIM platform."
 tags = ["compose", "docker3", "network", "ipam", "docs", "infra", "ondra"]
