@@ -25,6 +25,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Bambuddy       | bumbuddy.betlem.cloud     | docker2 | 8000      | 🔓       |
 | Trek           | trek.betlem.cloud         | docker2 | 3000      | 🔓       |
 | Mealie         | kucharka.betlem.cloud     | docker2 | 9925      | 🔓       |
+| OdoDash        | auta.betlem.cloud         | docker2 | 5050      | 🔓       |
 | SoulSync       | soulsync.betlem.cloud     | docker4 | 8008      | 🔒       |
 | Navidrome      | music.betlem.cloud        | docker4 | 4533      | 🔓       |
 | Lidarr         | lidarr.betlem.cloud       | docker4 | 8686      | 🔒       |
