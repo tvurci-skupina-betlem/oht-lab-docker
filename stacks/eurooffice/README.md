@@ -16,6 +16,9 @@ Euro-Office fork of ONLYOFFICE) for the Š&P Outdoor Nextcloud at
 - Persistent data: `${EUROOFFICE_DATA_ROOT}` on docker2
   (`/opt/appdata/eurooffice`): `lib/` (cache, fonts), `private/` (generated
   runtime secrets), `logs/`
+- One-shot service `log-dirs` creates `logs/{adminpanel,converter,docservice,metrics}`
+  before the server starts. Without them supervisord exits and the container
+  restarts forever (image v9.3.8).
 
 The image bundles its own PostgreSQL, RabbitMQ and Redis. Open documents live
 in Nextcloud; the server only holds editing sessions, so nothing here needs a
