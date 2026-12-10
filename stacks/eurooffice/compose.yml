@@ -1,10 +1,34 @@
 name: eurooffice
 
 services:
+  # One-shot: an empty bind mount on logs/ hides the subdirectories the image
+  # ships, and supervisord then exits ("adminpanel/out.log does not exist"),
+  # so the server restarts forever. Recreate them, owned by the ds user.
+  log-dirs:
+    container_name: eurooffice-log-dirs
+    image: ghcr.io/euro-office/documentserver:${EUROOFFICE_VERSION:?EUROOFFICE_VERSION is required}
+    restart: "no"
+    user: root
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        cd /var/log/euro-office/documentserver &&
+        mkdir -p adminpanel converter docservice metrics &&
+        chown ds:ds adminpanel converter docservice metrics
+    volumes:
+      - ${EUROOFFICE_DATA_ROOT:-/opt/appdata/eurooffice}/logs:/var/log/euro-office/documentserver
+    labels:
+      oht.stack: eurooffice
+      oht.owner: oht-lab
+
   documentserver:
     container_name: eurooffice
     image: ghcr.io/euro-office/documentserver:${EUROOFFICE_VERSION:?EUROOFFICE_VERSION is required}
     restart: unless-stopped
+    depends_on:
+      log-dirs:
+        condition: service_completed_successfully
     ports:
       - "${EUROOFFICE_BIND_IP:-127.0.0.1}:${EUROOFFICE_PORT:-8091}:80"
     environment:
