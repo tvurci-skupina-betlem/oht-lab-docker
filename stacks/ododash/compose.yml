@@ -1,0 +1,33 @@
+name: ododash
+
+services:
+  app:
+    container_name: ododash
+    image: ghcr.io/moshiur-hridoy/ododash:${ODODASH_VERSION:?ODODASH_VERSION is required}
+    restart: unless-stopped
+    ports:
+      - "${ODODASH_BIND_IP:-127.0.0.1}:${ODODASH_PORT:-5050}:5050"
+    volumes:
+      # SQLite DB (may.db), uploads (receipts, documents) and the generated
+      # secret key. Local disk on docker2, not CephFS: SQLite.
+      - ${ODODASH_DATA_ROOT:-/opt/appdata/ododash}:/app/data
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      # The entrypoint remaps its user to PUID/PGID, chowns /app/data,
+      # then drops privileges with gosu.
+      PUID: ${ODODASH_UID:-1000}
+      PGID: ${ODODASH_GID:-1000}
+      DATABASE_URL: sqlite:////app/data/may.db
+      UPLOAD_FOLDER: /app/data/uploads
+      # Empty: OdoDash generates a key on first start and keeps it in
+      # /app/data/.secret_key, so it survives redeploys.
+      SECRET_KEY: ${ODODASH_SECRET_KEY:-}
+      # Public address, used in password reset e-mails.
+      APP_URL: ${ODODASH_URL:-}
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    labels:
+      oht.stack: ododash
+      oht.owner: oht-lab

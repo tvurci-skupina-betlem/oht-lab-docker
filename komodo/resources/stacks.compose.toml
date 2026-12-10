@@ -54,6 +54,30 @@ MEALIE_ALLOW_SIGNUP=false
 """
 
 [[stack]]
+name = "ododash"
+description = "OdoDash vehicle dashboard on docker2, public at auta.betlem.cloud."
+tags = ["compose", "docker2", "vehicles", "ondra"]
+
+[stack.config]
+server = "docker2"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/ododash"
+environment = """
+TZ=Europe/Prague
+ODODASH_VERSION=0.56.0
+ODODASH_URL=https://auta.betlem.cloud
+ODODASH_BIND_IP=192.168.50.202
+ODODASH_PORT=5050
+ODODASH_DATA_ROOT=/opt/appdata/ododash
+ODODASH_UID=1000
+ODODASH_GID=1000
+"""
+
+[[stack]]
 name = "netbox"
 description = "Network source-of-truth and IPAM/DCIM platform."
 tags = ["compose", "docker3", "network", "ipam", "docs", "infra", "ondra"]
