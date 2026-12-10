@@ -78,6 +78,28 @@ ODODASH_GID=1000
 """
 
 [[stack]]
+name = "eurooffice"
+description = "Euro-Office Document Server on docker2 for the Š&P Outdoor Nextcloud, public at office.sapoutdoor.cloud."
+tags = ["compose", "docker2", "office", "sapoutdoor", "ondra"]
+
+[stack.config]
+server = "docker2"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/eurooffice"
+environment = """
+TZ=Europe/Prague
+EUROOFFICE_VERSION=v9.3.8
+EUROOFFICE_BIND_IP=192.168.50.202
+EUROOFFICE_PORT=8091
+EUROOFFICE_DATA_ROOT=/opt/appdata/eurooffice
+EUROOFFICE_JWT_SECRET=[[EUROOFFICE_JWT_SECRET]]
+"""
+
+[[stack]]
 name = "netbox"
 description = "Network source-of-truth and IPAM/DCIM platform."
 tags = ["compose", "docker3", "network", "ipam", "docs", "infra", "ondra"]

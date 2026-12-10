@@ -1,0 +1,37 @@
+name: eurooffice
+
+services:
+  documentserver:
+    container_name: eurooffice
+    image: ghcr.io/euro-office/documentserver:${EUROOFFICE_VERSION:?EUROOFFICE_VERSION is required}
+    restart: unless-stopped
+    ports:
+      - "${EUROOFFICE_BIND_IP:-127.0.0.1}:${EUROOFFICE_PORT:-8091}:80"
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      JWT_ENABLED: "true"
+      # Shared with the Nextcloud "eurooffice" app. At least 32 characters.
+      JWT_SECRET: ${EUROOFFICE_JWT_SECRET:?EUROOFFICE_JWT_SECRET is required}
+      # In the LAN, sapoutdoor.cloud resolves to Caddy (192.168.50.115) via
+      # split DNS. Without this the server refuses to download from and save
+      # back to Nextcloud on a private address.
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+      EXAMPLE_ENABLED: "false"
+    volumes:
+      # Keep state outside the Komodo Git checkout, which can be re-cloned.
+      - ${EUROOFFICE_DATA_ROOT:-/opt/appdata/eurooffice}/lib:/var/lib/euro-office/documentserver
+      - ${EUROOFFICE_DATA_ROOT:-/opt/appdata/eurooffice}/private:/var/www/euro-office/Data
+      - ${EUROOFFICE_DATA_ROOT:-/opt/appdata/eurooffice}/logs:/var/log/euro-office/documentserver
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/healthcheck | grep -q true"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 3000M
+    labels:
+      oht.stack: eurooffice
+      oht.owner: oht-lab
