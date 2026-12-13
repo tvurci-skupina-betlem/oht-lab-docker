@@ -40,6 +40,8 @@ services:
     container_name: searxng
     restart: unless-stopped
     network_mode: service:gluetun
+    # Links custom.css into the theme, then runs the image entrypoint.
+    entrypoint: ["/bin/sh", "/usr/local/bin/skin-entrypoint.sh"]
     depends_on:
       gluetun:
         condition: service_healthy
@@ -60,6 +62,8 @@ services:
 
     volumes:
       - ./settings.yml:/etc/searxng/settings.yml:ro
+      - ./skin-entrypoint.sh:/usr/local/bin/skin-entrypoint.sh:ro
+      - ./custom.css:/usr/local/searxng/searx/static/themes/simple/custom.css:ro
       - searxng-cache:/var/cache/searxng
 
     healthcheck:

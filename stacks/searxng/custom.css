@@ -1,0 +1,343 @@
+/*
+ * OHT-LAB skin for the SearXNG "simple" theme.
+ * Loaded after sxng-ltr.min.css (link injected at container start, see
+ * compose.yml). Mostly overrides the theme's CSS variables, so it keeps
+ * working across SearXNG upgrades; a few rules restyle layout details.
+ *
+ * Palette: graphite neutrals and one fresh green accent.
+ * Fonts: system UI stack only; nothing loads from outside the instance.
+ */
+
+/* ---------- tokens ---------- */
+
+:root:root {
+  --sk-bg: #ffffff;
+  --sk-surface: #f3f5f4;
+  --sk-surface-2: #e9edeb;
+  --sk-line: #dfe4e1;
+  --sk-text: #14181a;
+  --sk-text-2: #3a4246;
+  --sk-muted: #5f6a6e;
+  --sk-accent: #2f7a12;
+  --sk-accent-ink: #ffffff;
+  --sk-accent-soft: #2f7a1226;
+  --sk-url: #2f6b1a;
+  --sk-visited: #6b5a8e;
+  --sk-mark: #e6f6c8;
+
+  --sk-font: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI",
+    Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+  --sk-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --sk-radius: 14px;
+}
+
+:root:root.theme-dark,
+:root:root.theme-black {
+  --sk-bg: #0f1214;
+  --sk-surface: #171b1e;
+  --sk-surface-2: #1f2428;
+  --sk-line: #2a3035;
+  --sk-text: #e6e9e7;
+  --sk-text-2: #c3c9c6;
+  --sk-muted: #8d989c;
+  --sk-accent: #b3ec5f;
+  --sk-accent-ink: #0f1214;
+  --sk-accent-soft: #b3ec5f2e;
+  --sk-url: #a6cf7c;
+  --sk-visited: #b9a9d9;
+  --sk-mark: #b3ec5f33;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:root.theme-auto {
+    --sk-bg: #0f1214;
+    --sk-surface: #171b1e;
+    --sk-surface-2: #1f2428;
+    --sk-line: #2a3035;
+    --sk-text: #e6e9e7;
+    --sk-text-2: #c3c9c6;
+    --sk-muted: #8d989c;
+    --sk-accent: #b3ec5f;
+    --sk-accent-ink: #0f1214;
+    --sk-accent-soft: #b3ec5f2e;
+    --sk-url: #a6cf7c;
+    --sk-visited: #b9a9d9;
+    --sk-mark: #b3ec5f33;
+  }
+}
+
+/* ---------- map tokens onto the theme's variables ---------- */
+
+:root:root,
+:root:root.theme-auto,
+:root:root.theme-dark,
+:root:root.theme-black {
+  --color-base-font: var(--sk-text-2);
+  --color-base-background: var(--sk-bg);
+  --color-base-background-mobile: var(--sk-bg);
+  --color-url-font: var(--sk-accent);
+  --color-url-visited-font: var(--sk-visited);
+  --color-header-background: var(--sk-bg);
+  --color-header-border: var(--sk-line);
+  --color-footer-background: var(--sk-bg);
+  --color-footer-border: var(--sk-line);
+  --color-sidebar-border: var(--sk-line);
+  --color-sidebar-font: var(--sk-text);
+  --color-sidebar-background: var(--sk-bg);
+  --color-backtotop-font: var(--sk-text-2);
+  --color-backtotop-border: var(--sk-line);
+  --color-backtotop-background: var(--sk-surface);
+  --color-btn-background: var(--sk-accent);
+  --color-btn-font: var(--sk-accent-ink);
+  --color-show-btn-background: var(--sk-surface-2);
+  --color-show-btn-font: var(--sk-text);
+  --color-search-border: var(--sk-line);
+  --color-search-shadow: none;
+  --color-search-background: var(--sk-surface);
+  --color-search-font: var(--sk-text);
+  --color-search-background-hover: var(--sk-accent);
+  --color-categories-item-selected-font: var(--sk-text);
+  --color-categories-item-border-selected: var(--sk-accent);
+  --color-autocomplete-font: var(--sk-text);
+  --color-autocomplete-border: var(--sk-line);
+  --color-autocomplete-shadow: 0 8px 24px #0000001f;
+  --color-autocomplete-background: var(--sk-surface);
+  --color-autocomplete-background-hover: var(--sk-surface-2);
+  --color-answer-font: var(--sk-text-2);
+  --color-answer-background: var(--sk-surface);
+  --color-result-keyvalue-col-table: var(--sk-surface);
+  --color-result-keyvalue-odd: var(--sk-surface);
+  --color-result-keyvalue-even: var(--sk-bg);
+  --color-result-background: transparent;
+  --color-result-border: transparent;
+  --color-result-url-font: var(--sk-url);
+  --color-result-vim-selected: var(--sk-surface);
+  --color-result-vim-arrow: var(--sk-accent);
+  --color-result-description-highlight-font: var(--sk-text);
+  --color-result-link-font: var(--sk-text);
+  --color-result-link-font-highlight: var(--sk-text);
+  --color-result-link-visited-font: var(--sk-visited);
+  --color-result-publishdate-font: var(--sk-muted);
+  --color-result-engines-font: var(--sk-muted);
+  --color-result-search-url-border: var(--sk-line);
+  --color-result-search-url-font: var(--sk-text);
+  --color-result-image-background: var(--sk-surface);
+  --color-settings-tr-hover: var(--sk-surface);
+  --color-settings-engine-description-font: var(--sk-muted);
+  --color-settings-table-group-background: var(--sk-surface);
+  --color-toolkit-badge-font: var(--sk-text);
+  --color-toolkit-badge-background: var(--sk-surface-2);
+  --color-toolkit-dialog-border: var(--sk-line);
+  --color-toolkit-dialog-background: var(--sk-surface);
+  --color-toolkit-tabs-label-border: var(--sk-bg);
+  --color-toolkit-tabs-section-border: var(--sk-line);
+  --color-toolkit-select-background: var(--sk-surface);
+  --color-toolkit-select-border: var(--sk-line);
+  --color-toolkit-select-background-hover: var(--sk-surface-2);
+  --color-toolkit-input-text-font: var(--sk-text);
+  --color-toolkit-checkbox-onoff-off-background: var(--sk-surface-2);
+  --color-toolkit-checkbox-onoff-on-background: var(--sk-surface-2);
+  --color-toolkit-checkbox-onoff-on-mark-background: var(--sk-accent);
+}
+
+/* ---------- base ---------- */
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--sk-font);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--sk-accent-soft);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- start page ---------- */
+
+.index .title {
+  background: none;
+  min-height: 0;
+  margin: 18vh auto 2.25rem;
+  text-align: center;
+}
+
+.index .title h1 {
+  font-size: 0;
+  line-height: 1;
+  margin: 0;
+}
+
+.index .title h1::after {
+  content: "hledání";
+  visibility: visible; /* the theme hides the h1 and shows a logo image */
+  color: var(--sk-text);
+  font-size: clamp(3rem, 7vw, 4.75rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+
+/* small logo on the results page: recolor the stock blue */
+#search_logo svg circle,
+#search_logo svg path {
+  stroke: var(--sk-accent);
+}
+
+#search_logo svg rect {
+  fill: var(--sk-accent);
+}
+
+/* ---------- search box ---------- */
+
+.search_box {
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-radius);
+  background: var(--sk-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search_box:focus-within {
+  border-color: var(--sk-accent);
+  box-shadow: 0 0 0 3px var(--sk-accent-soft);
+}
+
+.search_box #q,
+.search_box button {
+  background: transparent;
+}
+
+#q {
+  font-size: 1.05rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-radius: var(--sk-radius) 0 0 var(--sk-radius);
+}
+
+#q::placeholder {
+  color: var(--sk-muted);
+}
+
+#send_search {
+  color: var(--sk-accent);
+  border-radius: 0 var(--sk-radius) var(--sk-radius) 0;
+}
+
+#send_search:hover {
+  color: var(--sk-accent-ink);
+}
+
+#clear_search {
+  color: var(--sk-muted);
+}
+
+/* ---------- categories and filters ---------- */
+
+.category_button {
+  color: var(--sk-muted);
+  font-weight: 500;
+}
+
+.category_button:hover,
+.category_button.selected {
+  color: var(--sk-text);
+}
+
+.category_button.selected {
+  border-bottom-width: 2px;
+}
+
+#search_header {
+  border-bottom: 1px solid var(--sk-line);
+}
+
+/* ---------- results ---------- */
+
+.result {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  border-radius: 12px;
+}
+
+.result h3 {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.result h3 a:hover {
+  color: var(--sk-accent);
+  text-decoration: none;
+}
+
+.result h3 a:visited {
+  color: var(--sk-visited);
+}
+
+.result .url_header,
+.result .url_wrapper {
+  font-size: 0.82rem;
+}
+
+.result .url_i1 {
+  color: var(--sk-text-2);
+  font-weight: 500;
+}
+
+.result .content {
+  color: var(--sk-text-2);
+  line-height: 1.55;
+}
+
+.result .highlight {
+  color: var(--sk-text);
+  font-weight: 600;
+}
+
+.result .engines span,
+.result .engines a {
+  font-size: 0.75rem;
+}
+
+/* answers and infobox */
+
+#answers,
+#infoboxes .infobox {
+  border: 1px solid var(--sk-line);
+  border-radius: var(--sk-radius);
+  box-shadow: none;
+}
+
+/* sidebar details (suggestions, timings, search URL) */
+
+#sidebar summary,
+#sidebar .title {
+  color: var(--sk-muted);
+  font-weight: 500;
+}
+
+/* footer */
+
+footer {
+  color: var(--sk-muted);
+  font-size: 0.8rem;
+}
+
+footer a {
+  color: var(--sk-text-2);
+}
