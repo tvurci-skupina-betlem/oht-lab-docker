@@ -1009,3 +1009,29 @@ PAPERLESS_AI_LLM_OUTPUT_LANGUAGE=cs-CZ
 PAPERLESS_AI_LLM_EMBEDDING_BACKEND=openai-like
 PAPERLESS_AI_LLM_EMBEDDING_MODEL=text-embedding-3-small
 """
+
+[[stack]]
+name = "downloads"
+description = "Download client."
+tags = ["compose", "docker4", "media", "ondra"]
+
+[stack.config]
+server = "docker4"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/downloads"
+environment = """
+TZ=Europe/Prague
+QBITTORRENT_IMAGE_TAG=5.3.1_v2.1.3-ls493
+DOWNLOADS_BIND_IP=192.168.50.204
+QBITTORRENT_WEBUI_PORT=8080
+QBITTORRENT_LISTEN_PORT=6881
+PUID=1000
+PGID=1000
+UMASK=002
+DOWNLOADS_APPDATA_ROOT=[[MEDIA_APPDATA_ROOT]]
+DOWNLOADS_DATA_ROOT=/mnt/tank/media
+"""
