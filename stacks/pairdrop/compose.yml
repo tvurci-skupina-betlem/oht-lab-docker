@@ -1,0 +1,29 @@
+name: pairdrop
+
+services:
+  app:
+    container_name: pairdrop
+    image: ghcr.io/schlagmichdoch/pairdrop:${PAIRDROP_VERSION:?PAIRDROP_VERSION is required}
+    restart: unless-stopped
+    ports:
+      - "${PAIRDROP_BIND_IP:-127.0.0.1}:${PAIRDROP_PORT:-3030}:3000"
+    volumes:
+      # STUN/TURN servers handed to browsers. Stateless app: no data volume.
+      - ./rtc_config.json:/home/node/app/rtc_config.json:ro
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      RTC_CONFIG: /home/node/app/rtc_config.json
+      # Relay files through this server when WebRTC can't connect directly
+      # (no TURN server yet). Not end-to-end encrypted, see README.
+      WS_FALLBACK: ${PAIRDROP_WS_FALLBACK:-true}
+      # Group IPv6 clients by /64 so devices on one network discover each other.
+      IPV6_LOCALIZE: ${PAIRDROP_IPV6_LOCALIZE:-4}
+      RATE_LIMIT: ${PAIRDROP_RATE_LIMIT:-false}
+      DEBUG_MODE: ${PAIRDROP_DEBUG_MODE:-false}
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    labels:
+      oht.stack: pairdrop
+      oht.owner: oht-lab
