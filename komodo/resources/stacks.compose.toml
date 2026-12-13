@@ -1035,3 +1035,31 @@ UMASK=002
 DOWNLOADS_APPDATA_ROOT=[[MEDIA_APPDATA_ROOT]]
 DOWNLOADS_DATA_ROOT=/mnt/tank/media
 """
+
+[[stack]]
+name = "searxng"
+description = "SearXNG private metasearch on docker3, LAN only at search.betlem.cloud."
+tags = ["compose", "docker3", "search", "privacy", "ondra"]
+
+[stack.config]
+server = "docker3"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/searxng"
+environment = """
+TZ=Europe/Prague
+GLUETUN_IMAGE_TAG=v3.41.3
+SEARXNG_IMAGE_TAG=2026.12.12-24d2ed53d
+SEARXNG_BIND_IP=192.168.50.203
+SEARXNG_PORT=8095
+SEARXNG_BASE_URL=https://search.betlem.cloud/
+SEARXNG_SECRET=[[SEARXNG_SECRET]]
+VPN_SERVICE_PROVIDER=protonvpn
+VPN_FREE_ONLY=on
+VPN_SERVER_COUNTRIES=Netherlands,Switzerland,Poland,Romania,Norway
+WIREGUARD_PRIVATE_KEY=[[SEARXNG_WIREGUARD_PRIVATE_KEY]]
+GLUETUN_HTTPPROXY=off
+"""

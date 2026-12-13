@@ -19,6 +19,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Dynacat        | dynacat.betlem.cloud      | docker3 | 8084      | 🔒       |
 | Glance         | glance.betlem.cloud       | docker3 | 8082      | 🔒       |
 | Dashwise       | dashwise.betlem.cloud     | docker3 | 3016      | 🔒       |
+| SearXNG        | search.betlem.cloud       | docker3 | 8095      | 🔒       |
 | Vaultwarden    | vault.betlem.cloud        | docker3 | 8081      | 🔓       |
 | Forgejo        | git.betlem.cloud          | docker4 | 3000      | 🔓       |
 | Forgejo SSH    | 192.168.50.204            | docker4 | 2222      | LAN only |

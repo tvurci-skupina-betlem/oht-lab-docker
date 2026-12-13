@@ -1,0 +1,42 @@
+# SearXNG settings. Only overrides; everything else comes from the defaults:
+# https://docs.searxng.org/admin/settings/index.html
+# secret_key and base_url come from SEARXNG_SECRET / SEARXNG_BASE_URL.
+use_default_settings: true
+
+general:
+  instance_name: "Hledání"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  # Off: suggestions would send every keystroke to an engine.
+  autocomplete: ""
+  default_lang: "auto"
+  favicon_resolver: ""
+
+server:
+  # Private instance (LAN and Tailscale only): no bot limiter needed.
+  limiter: false
+  public_instance: false
+  # Result images load through SearXNG, never from the browser directly.
+  image_proxy: true
+  # POST keeps queries out of URLs, browser history and proxy logs.
+  method: "POST"
+
+ui:
+  default_locale: "cs"
+  query_in_title: false
+  infinite_scroll: true
+  center_alignment: true
+
+outgoing:
+  # VPN exit adds latency.
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+
+engines:
+  # More web engines, so one engine blocking the shared VPN IP does not matter.
+  - name: mojeek
+    disabled: false
+  - name: qwant
+    disabled: false

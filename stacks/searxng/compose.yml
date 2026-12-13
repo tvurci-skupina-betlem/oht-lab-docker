@@ -1,0 +1,78 @@
+name: searxng
+
+services:
+  # VPN client. SearXNG shares this network namespace, so it can only reach the
+  # internet through the tunnel; if the tunnel drops, traffic stops.
+  gluetun:
+    image: qmcgaw/gluetun:${GLUETUN_IMAGE_TAG:-v3.41.3}
+    container_name: searxng-gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+    ports:
+      # SearXNG web UI (container port 8080 lives in this namespace).
+      - "${SEARXNG_BIND_IP:-127.0.0.1}:${SEARXNG_PORT:-8095}:8080"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-protonvpn}
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY:?WIREGUARD_PRIVATE_KEY is required}
+      SERVER_COUNTRIES: ${VPN_SERVER_COUNTRIES:-}
+      FREE_ONLY: ${VPN_FREE_ONLY:-off}
+      # Keep the provider server list fresh.
+      UPDATER_PERIOD: 24h
+      # Built-in HTTP proxy for other clients; off unless needed.
+      HTTPPROXY: ${GLUETUN_HTTPPROXY:-off}
+
+    volumes:
+      - gluetun-data:/gluetun
+
+    labels:
+      oht.stack: searxng
+      oht.owner: oht-lab
+
+  searxng:
+    image: searxng/searxng:${SEARXNG_IMAGE_TAG:-2026.12.12-24d2ed53d}
+    container_name: searxng
+    restart: unless-stopped
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      SEARXNG_BASE_URL: ${SEARXNG_BASE_URL:?SEARXNG_BASE_URL is required}
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?SEARXNG_SECRET is required}
+
+    volumes:
+      - ./settings.yml:/etc/searxng/settings.yml:ro
+      - searxng-cache:/var/cache/searxng
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    labels:
+      oht.stack: searxng
+      oht.owner: oht-lab
+
+volumes:
+  gluetun-data:
+  searxng-cache:
