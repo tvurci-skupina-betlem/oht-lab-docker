@@ -35,8 +35,19 @@ outgoing:
   max_request_timeout: 8.0
 
 engines:
-  # More web engines, so one engine blocking the shared VPN IP does not matter.
-  - name: mojeek
+  # Web engines that answer from a shared VPN IP (tested 2026-12-13).
+  # google, duckduckgo and qwant return "access denied" there.
+  - name: brave
     disabled: false
+  - name: bing
+    disabled: false
+  - name: seznam
+    disabled: false
+  - name: yahoo
+    disabled: false
+  - name: mwmbl
+    disabled: false
+  - name: duckduckgo
+    disabled: true
   - name: qwant
-    disabled: false
+    disabled: true
