@@ -1063,3 +1063,27 @@ VPN_SERVER_COUNTRIES=Netherlands,Switzerland,Poland,Romania,Norway
 WIREGUARD_PRIVATE_KEY=[[SEARXNG_WIREGUARD_PRIVATE_KEY]]
 GLUETUN_HTTPPROXY=off
 """
+
+[[stack]]
+name = "pairdrop"
+description = "PairDrop personal file drop on docker3, public at drop.hlav.ac behind Cloudflare Access."
+tags = ["compose", "docker3", "files", "ondra"]
+
+[stack.config]
+server = "docker3"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/pairdrop"
+environment = """
+TZ=Europe/Prague
+PAIRDROP_VERSION=v1.11.3
+PAIRDROP_BIND_IP=192.168.50.203
+PAIRDROP_PORT=3030
+PAIRDROP_WS_FALLBACK=true
+PAIRDROP_IPV6_LOCALIZE=4
+PAIRDROP_RATE_LIMIT=false
+PAIRDROP_DEBUG_MODE=false
+"""
