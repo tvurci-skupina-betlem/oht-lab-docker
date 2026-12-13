@@ -31,7 +31,7 @@ services:
       - ${DOWNLOADS_DATA_ROOT:?DOWNLOADS_DATA_ROOT is required}:/data
 
     healthcheck:
-      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:8080/api/v2/app/version"]
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:8080/"]
       interval: 30s
       timeout: 10s
       retries: 3
