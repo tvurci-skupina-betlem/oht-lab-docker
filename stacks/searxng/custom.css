@@ -173,8 +173,12 @@ select:focus-visible {
 
 /* ---------- start page ---------- */
 
+#main_index {
+  margin-top: 0; /* the theme's own offset grows with viewport height */
+}
+
 .index {
-  margin-top: 30vh; /* the search box sits a little above the middle */
+  margin-top: 38vh; /* the search box sits a little above the middle */
 }
 
 .index .title {
