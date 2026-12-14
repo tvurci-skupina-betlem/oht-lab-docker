@@ -5,31 +5,8 @@
  * working across SearXNG upgrades; a few rules restyle layout details.
  *
  * Palette: graphite neutrals and one fresh green accent.
- * Fonts: system UI stack for text, Montserrat (served by this instance,
- * see fonts/) for the wordmark. Nothing loads from outside the instance.
+ * Fonts: system UI stack only; nothing loads from outside the instance.
  */
-
-/* ---------- wordmark font (local, OFL; see fonts/OFL.txt) ---------- */
-
-@font-face {
-  font-family: "Montserrat Skin";
-  src: url("skin-fonts/montserrat-latin-wght.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Montserrat Skin";
-  src: url("skin-fonts/montserrat-cz-wght.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E,
-    U+0147-0148, U+0154-0155, U+0158-0161, U+0164-0165, U+016E-016F,
-    U+017D-017E;
-}
 
 /* ---------- tokens ---------- */
 
@@ -49,7 +26,6 @@
   --sk-mark: #e6f6c8;
   --sk-dot: #14181a2e;
 
-  --sk-display: "Montserrat Skin", var(--sk-font);
   --sk-font: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI",
     Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
   --sk-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas,
@@ -197,29 +173,18 @@ select:focus-visible {
 
 /* ---------- start page ---------- */
 
+.index {
+  margin-top: 30vh; /* the search box sits a little above the middle */
+}
+
 .index .title {
-  background: none;
-  min-height: 0;
-  margin: 18vh auto 2.25rem;
-  text-align: center;
+  display: none; /* no wordmark: the backdrop carries the page */
 }
 
-.index .title h1 {
-  font-size: 0;
-  line-height: 1;
-  margin: 0;
-}
-
-.index .title h1::after {
-  content: "hledání";
-  visibility: visible; /* the theme hides the h1 and shows a logo image */
-  color: var(--sk-text-2);
-  font-family: var(--sk-display);
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  padding-left: 0.14em; /* balance the tracking after the last letter */
-  text-transform: uppercase;
+/* about / preferences links: top right corner */
+#links_on_top {
+  top: 1rem;
+  right: 1.25rem;
 }
 
 /* ---------- start page backdrop ----------
@@ -265,11 +230,6 @@ select:focus-visible {
   .index_endpoint::after {
     display: none;
   }
-}
-
-.index_endpoint main,
-.index_endpoint footer {
-  position: relative;
 }
 
 .index_endpoint footer {
