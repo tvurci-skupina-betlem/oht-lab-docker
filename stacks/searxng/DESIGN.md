@@ -12,8 +12,8 @@ look comes from type, spacing and a single accent color.
 The start page is the one place with atmosphere: a field of identical dots
 (anonymity: you are one of many, nobody stands out), brighter along a
 stylised Vltava (Prague, home), with a slow current of accent dots flowing
-north (calm, things keep running safely). The wordmark nods to the wide,
-spaced titles of *The Secret Life of Walter Mitty*.
+north (calm, things keep running safely). There is no wordmark: the
+search box and the backdrop are the whole page.
 
 ## Principles
 
@@ -24,9 +24,8 @@ spaced titles of *The Secret Life of Walter Mitty*.
    only decorative use is the river current, as single dots.
 3. **Flat.** No cards around results, no shadows, no gradients, no blur.
    Separation comes from spacing; lines only where a region ends (header).
-4. **Private by construction.** Nothing loads from outside the instance:
-   no web font services, CDNs, images or scripts. A font file served by
-   the instance itself is fine.
+4. **Private by construction.** System fonts only, no web fonts, images or
+   scripts from outside the instance.
 5. **Override tokens, not layout.** Restyle through the theme's
    `--color-*` variables and a small set of rules, so upgrades rarely break.
 6. **Light and dark are equal.** Every token has both values; `auto`
@@ -40,7 +39,7 @@ spaced titles of *The Secret Life of Walter Mitty*.
 | `--sk-surface` | `#f3f5f4` | `#171b1e` | search box, inputs, answers |
 | `--sk-surface-2` | `#e9edeb` | `#1f2428` | hover, badges |
 | `--sk-line` | `#dfe4e1` | `#2a3035` | borders, header rule |
-| `--sk-text` | `#14181a` | `#e6e9e7` | titles, wordmark, highlights |
+| `--sk-text` | `#14181a` | `#e6e9e7` | titles, highlights |
 | `--sk-text-2` | `#3a4246` | `#c3c9c6` | body text, snippets |
 | `--sk-muted` | `#5f6a6e` | `#8d989c` | meta, engines, placeholders |
 | `--sk-accent` | `#2f7a12` | `#b3ec5f` | interaction only |
@@ -57,14 +56,11 @@ light enough for text on `#0f1214`.
 
 ## Type
 
-- Text: `system-ui` stack (Segoe UI Variable on Windows, SF on Apple,
+- Family: `system-ui` stack (Segoe UI Variable on Windows, SF on Apple,
   Roboto/Noto on Android and Linux). Monospace only for code.
-- Display: Montserrat (variable, OFL), self-hosted in `fonts/`, subset to
-  Latin plus Czech and Slovak letters. Used for the wordmark only; a wide
-  geometric face reads worse at result sizes.
-- Wordmark: uppercase "HLEDÁNÍ", 600 weight, wide tracking (0.14em),
-  `clamp(2.4rem, 6vw, 4rem)`, in `--sk-text-2` (one step softer than
-  titles). Text color, not accent.
+- Start page: no wordmark or logo (tried a Montserrat "HLEDÁNÍ", dropped
+  as unnecessary). The search box sits at 30vh from the top.
+- About and preferences links sit in the top right corner.
 - Result title 1.12rem / 600; snippet base size, line-height 1.55;
   URL 0.82rem; engine labels 0.75rem.
 
@@ -97,16 +93,13 @@ light enough for text on `#0f1214`.
   texture; do not add a second.
 - Colored left borders as emphasis (the theme's own keyboard-selection
   border is the one exception).
-- Fonts beyond the system stack and Montserrat, icons from CDNs, emoji or
-  sparkle glyphs.
+- Extra fonts, icons from CDNs, emoji or sparkle glyphs.
 - Uppercase eyebrow labels, pills, badges announcing anything.
 - A second accent color.
 
 ## Files
 
 - `custom.css`: the skin. Served from the theme's static folder.
-- `fonts/`: Montserrat subsets and their license, served as
-  `static/themes/simple/skin-fonts/`.
 - `skin-entrypoint.sh`: adds the `<link>` to `base.html` at container start.
 - After changing either file: Deploy, then restart the `searxng` service
   (bind mounts keep the old file until the container restarts).

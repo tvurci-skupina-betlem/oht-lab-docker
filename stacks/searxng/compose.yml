@@ -64,7 +64,6 @@ services:
       - ./settings.yml:/etc/searxng/settings.yml:ro
       - ./skin-entrypoint.sh:/usr/local/bin/skin-entrypoint.sh:ro
       - ./custom.css:/usr/local/searxng/searx/static/themes/simple/custom.css:ro
-      - ./fonts:/usr/local/searxng/searx/static/themes/simple/skin-fonts:ro
       - searxng-cache:/var/cache/searxng
 
     healthcheck:

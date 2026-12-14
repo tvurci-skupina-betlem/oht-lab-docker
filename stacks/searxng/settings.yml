@@ -37,8 +37,10 @@ outgoing:
 engines:
   # Web engines that answer from a shared VPN IP (tested 2026-12-13).
   # google, duckduckgo and qwant return "access denied" there.
+  # brave (web) cloaks result URLs as /go/v1/... since 2026-11 (upstream
+  # searxng#6967 marks it inactive); keep it off until upstream fixes it.
   - name: brave
-    disabled: false
+    disabled: true
   - name: bing
     disabled: false
   - name: seznam
