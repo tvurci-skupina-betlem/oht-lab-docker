@@ -59,7 +59,7 @@ light enough for text on `#0f1214`.
 - Family: `system-ui` stack (Segoe UI Variable on Windows, SF on Apple,
   Roboto/Noto on Android and Linux). Monospace only for code.
 - Start page: no wordmark or logo (tried a Montserrat "HLEDÁNÍ", dropped
-  as unnecessary). The search box sits at 30vh from the top.
+  as unnecessary). The search box sits at 38vh from the top.
 - About and preferences links sit in the top right corner.
 - Result title 1.12rem / 600; snippet base size, line-height 1.55;
   URL 0.82rem; engine labels 0.75rem.
