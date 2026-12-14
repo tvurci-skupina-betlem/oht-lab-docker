@@ -6,6 +6,9 @@ use_default_settings: true
 general:
   instance_name: "Hledání"
   enable_metrics: false
+  # Wikimedia's User-Agent policy needs a contact; only wikipedia and
+  # wikidata send it (see outgoing.useragent_suffix below).
+  contact_url: "mailto:searxng@betlem.cloud"
 
 search:
   safe_search: 0
@@ -30,6 +33,10 @@ ui:
   center_alignment: true
 
 outgoing:
+  # Without this, engines that send the SearXNG User-Agent (mwmbl and
+  # others) would append contact_url too. A neutral suffix keeps the
+  # contact to Wikimedia only.
+  useragent_suffix: "private"
   # VPN exit adds latency.
   request_timeout: 4.0
   max_request_timeout: 8.0
@@ -52,4 +59,12 @@ engines:
   - name: duckduckgo
     disabled: true
   - name: qwant
+    disabled: true
+  # Wikimedia: encyclopedia results and the infobox panel.
+  - name: wikipedia
+    disabled: false
+  - name: wikidata
+    disabled: false
+  # Maps would also send contact_url; not wanted for now.
+  - name: openstreetmap
     disabled: true
