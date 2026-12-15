@@ -7,7 +7,8 @@
       hourCycle: h23
 
 - search:
-    provider: ecosia
+    provider: custom
+    url: https://search.betlem.cloud/search?q=
     target: _blank
 
 - resources:
