@@ -18,6 +18,11 @@
         href: https://vault.betlem.cloud
         description: Password manager (docker3)
         siteMonitor: https://vault.betlem.cloud/alive
+    - SearXNG:
+        icon: searxng.png
+        href: https://search.betlem.cloud
+        description: Private search via Proton VPN (docker3)
+        siteMonitor: https://search.betlem.cloud/healthz
 
 - Dashboards:
     - Glance:

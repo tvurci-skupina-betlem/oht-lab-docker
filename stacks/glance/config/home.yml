@@ -50,7 +50,7 @@
     - size: full
       widgets:
         - type: search
-          search-engine: duckduckgo
+          search-engine: https://search.betlem.cloud/search?q={QUERY}
           autofocus: false
 
         - type: monitor
@@ -76,6 +76,10 @@
               url: https://vault.betlem.cloud
               check-url: https://vault.betlem.cloud/alive
               icon: di:vaultwarden
+            - title: SearXNG
+              url: https://search.betlem.cloud
+              check-url: https://search.betlem.cloud/healthz
+              icon: di:searxng
             - title: Home Assistant
               url: https://ha.betlem.cloud
               icon: di:home-assistant
