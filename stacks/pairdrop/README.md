@@ -8,8 +8,11 @@ via Komodo.
 
 - Mode: Docker Compose
 - Target: docker3
-- Public hostname: `drop.hlav.ac`, behind Cloudflare Access
-- Path: Cloudflare Tunnel → Caddy (`192.168.50.115`) → `192.168.50.203:3030`
+- Public hostname: `drop.hlav.ac`, open to anyone (no Cloudflare Access, trial
+  since 2026-12-18)
+- Path: Cloudflare Tunnel route straight to `192.168.50.203:3030`, no Caddy
+  (the Caddy DNS token has no access to the `hlav.ac` zone; TLS ends at
+  Cloudflare)
 - Stateless: no data volume, nothing is stored on the server
 
 ## How transfers flow
@@ -31,12 +34,22 @@ to `rtc_config.json` and set `PAIRDROP_WS_FALLBACK=false`.
 
 PairDrop shows devices with the same public IP to each other automatically.
 It reads `CF-Connecting-IP` first, then `X-Forwarded-For`, so the real client
-IP survives Cloudflare → Caddy without extra config. Check with
+IP survives the Cloudflare Tunnel without extra config. Check with
 `PAIRDROP_DEBUG_MODE=true` and the container log if devices from different
 networks ever see each other.
 
-Access is limited by Cloudflare Access on `drop.hlav.ac`: behind CGNAT,
-strangers can share your public IP.
+## Open instance
+
+The instance is public. Transfers between our own devices stay private (direct
+WebRTC is end-to-end encrypted, nothing is stored), but:
+
+- strangers can relay their transfers through this server via the WebSocket
+  fallback, using the home upload and the Cloudflare tunnel;
+- behind CGNAT or on mobile data, strangers share our public IP, so they see
+  our devices as "local" and can offer files (receiving always needs a click).
+
+If that becomes a problem: set `PAIRDROP_WS_FALLBACK=false` first, then put
+Cloudflare Access (Everyone + One-time PIN) in front of `drop.hlav.ac`.
 
 ## Upgrades
 
