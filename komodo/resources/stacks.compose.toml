@@ -1066,7 +1066,7 @@ GLUETUN_HTTPPROXY=off
 
 [[stack]]
 name = "pairdrop"
-description = "PairDrop personal file drop on docker3, public at drop.hlav.ac behind Cloudflare Access."
+description = "PairDrop personal file drop on docker3, public at drop.hlav.ac (no auth)."
 tags = ["compose", "docker3", "files", "ondra"]
 
 [stack.config]
