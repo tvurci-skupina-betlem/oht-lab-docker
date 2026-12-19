@@ -11,9 +11,11 @@ via Komodo.
   Valkey and the Immich Postgres image. `IMMICH_VERSION` pins the release;
   the Valkey and Postgres digests come from that release's
   `docker-compose.yml`. `IMMICH_ML_VERSION` overrides the tag of the
-  machine learning image. It is `v3.4.1` for now, because upstream did not
-  publish `v3.4.2-openvino` (immich-app/immich#33470) and v3.4.2 has no
-  machine learning changes. Remove it on the next upgrade.
+  machine learning image. Set it only when upstream skips an `-openvino`
+  build for a release (as with v3.4.2, immich-app/immich#33470).
+- Postgres 19 since v4.0.0. The `-upgrade` image migrated the pg14 data
+  directory in place; it can later be swapped for the plain
+  `19-vectorchord1.5.0` image.
 - Host port: `192.168.50.201:2283`
 - Hostname: `immich.betlem.cloud`. In the LAN it resolves to Caddy
   directly (split horizon). From the internet it goes through the
@@ -27,6 +29,7 @@ via Komodo.
   dumps in `backups/`.
 - Postgres ← `/opt/appdata/immich/postgres` on the CT 201 rootfs (NVMe).
 - Model cache ← `/opt/appdata/immich/model-cache`.
+- Server cache (`/cache`, v4+, re-downloadable) ← `/opt/appdata/immich/cache`.
 
 ## Backup
 
