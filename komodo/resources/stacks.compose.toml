@@ -90,6 +90,8 @@ repo = "tvurci-skupina-betlem/oht-lab-docker"
 branch = "main"
 file_paths = ["compose.yml"]
 run_directory = "stacks/eurooffice"
+# log-dirs is a one-shot init service (exits 0); without this Komodo shows the stack as Unhealthy.
+ignore_services = ["log-dirs"]
 environment = """
 TZ=Europe/Prague
 EUROOFFICE_VERSION=v9.3.8
