@@ -21,8 +21,6 @@ services:
       BESZEL_URL: ${BESZEL_URL:-https://beszel.betlem.cloud}
       BESZEL_USER: ${BESZEL_USER}
       BESZEL_PASSWORD: ${BESZEL_PASSWORD}
-      PIHOLE_PRIMARY_PASSWORD: ${PIHOLE_PRIMARY_PASSWORD}
-      PIHOLE_SECONDARY_PASSWORD: ${PIHOLE_SECONDARY_PASSWORD}
       TECHNITIUM_TOKEN: ${TECHNITIUM_TOKEN}
     volumes:
       - ./config:/app/config:ro

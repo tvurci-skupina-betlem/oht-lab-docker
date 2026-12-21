@@ -22,7 +22,7 @@ services:
       PB_ADMIN_PASSWORD: ${DASHWISE_ADMIN_PASSWORD:?set DASHWISE_ADMIN_PASSWORD}
       DISABLE_USER_SIGNUP: ${DASHWISE_DISABLE_SIGNUP:-false}
       NEXT_PUBLIC_DISABLE_USER_SIGNUP: ${DASHWISE_DISABLE_SIGNUP:-false}
-      # Integrations reach LAN services (self-signed Proxmox, Pi-hole, ...).
+      # Integrations reach LAN services (self-signed Proxmox, Technitium, ...).
       ALLOW_INSECURE_CERTS_FOR_INTEGRATION_URLS: "true"
       ALLOW_PRIVATE_PREVIEW_URLS: "true"
       LOG_LEVEL: ${DASHWISE_LOG_LEVEL:-info}

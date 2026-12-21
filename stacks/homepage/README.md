@@ -104,19 +104,6 @@ key and secret in Komodo settings, preferably for a dedicated read-only service
 user, and store them as the Komodo secret variables `HOMEPAGE_KOMODO_API_KEY`
 and `HOMEPAGE_KOMODO_API_SECRET`.
 
-### Pi-hole widgets
-
-The `Network` group has one card per Pi-hole, reached through Caddy:
-`https://pihole-primary.betlem.cloud` (`10.10.10.10`) and
-`https://pihole-secondary.betlem.cloud` (`10.10.10.11`). Both run Pi-hole v6,
-so the widget has `version: 6`.
-In each Pi-hole, create an app password (Settings > Web interface / API >
-Configure app password) and store it as the Komodo secret variables
-`HOMEPAGE_PIHOLE_PRIMARY_APP_PASSWORD` and
-`HOMEPAGE_PIHOLE_SECONDARY_APP_PASSWORD`. In the Pi-hole app-password dialog,
-copy the password first, then click **Enable new app password**; without that
-click the password is never saved.
-
 ### Uptime Kuma widget
 
 Uptime Kuma has no full API, so the widget reads one status page from
@@ -209,8 +196,8 @@ to the upstream on the LAN. The only exception is the router bookmark,
 `https://192.168.50.1:8443/`, which uses the router's own self-signed
 certificate.
 
-Docker nodes resolve `*.betlem.cloud` through the Pi-holes (wildcard
-`address=/betlem.cloud/192.168.50.115`), so these hostnames point to Caddy
+Docker nodes resolve `*.betlem.cloud` through Technitium (`10.10.10.10`,
+`10.10.10.11`), whose local `betlem.cloud` zone points every name to Caddy
 on the LAN.
 
 ## Config is managed in Git
