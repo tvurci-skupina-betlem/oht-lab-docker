@@ -1,0 +1,173 @@
+- type: custom-api
+  # Technitium DNS, both cluster nodes together (node=cluster): totals,
+  # the last 24 h in 10-minute bars and breakdowns of the totals.
+  #
+  # The API has minute data only for ranges up to 2 h (longer ranges come back
+  # hourly), so the chart reads twelve 2-hour windows of minute data and sums
+  # every 10 minutes. The bar scale is only known after the last window, so
+  # it is set at the end through the CSS variable --tdns-max.
+  # Uses the read-only `dashboards` token (Dashboard: View), no login session.
+  title: DNS activity (24 h)
+  title-url: https://192.168.50.105:53443
+  cache: 10m
+  # Dynacat re-renders custom-api on every browser poll (default 10 s) and
+  # ignores cache, so pin the poll to the cache time. Glance ignores the key.
+  update-interval: 10m
+  template: |
+    {{ $api := "http://192.168.50.105:5380/api/dashboard/stats/get" }}
+    {{ $day := newRequest $api
+        | withParameter "token" "${TECHNITIUM_TOKEN}"
+        | withParameter "type" "LastDay"
+        | withParameter "node" "cluster"
+        | withParameter "utc" "true"
+        | getResponse }}
+    {{ if ne ($day.JSON.String "status") "ok" }}
+      <p class="color-negative">Technitium unavailable ({{ $day.Response.Status }} {{ $day.JSON.String "errorMessage" }})</p>
+    {{ else }}
+    {{ $s := "response.stats." }}
+    {{ $total := $day.JSON.Int (concat $s "totalQueries") }}
+    {{ $tf := toFloat $total }}{{ if eq $tf 0.0 }}{{ $tf = 1.0 }}{{ end }}
+
+    <div class="flex flex-wrap justify-between" style="gap:1.5rem 2rem;">
+      <div><div class="size-h6 color-subdue">Queries</div><div class="size-h2 color-highlight">{{ formatNumber $total }}</div></div>
+      <div><div class="size-h6 color-subdue">Blocked</div><div class="size-h2 color-highlight">{{ $day.JSON.Int (concat $s "totalBlocked") | formatNumber }}</div></div>
+      <div><div class="size-h6 color-subdue">Blocked share</div><div class="size-h2 color-highlight">{{ printf "%.1f" (div (mul (toFloat ($day.JSON.Int (concat $s "totalBlocked"))) 100.0) $tf) }}&nbsp;%</div></div>
+      <div><div class="size-h6 color-subdue">NXDOMAIN</div><div class="size-h2 color-highlight">{{ $day.JSON.Int (concat $s "totalNxDomain") | formatNumber }}</div></div>
+      <div><div class="size-h6 color-subdue">Server failures</div><div class="size-h2 {{ if gt ($day.JSON.Int (concat $s "totalServerFailure")) 0 }}color-negative{{ else }}color-highlight{{ end }}">{{ $day.JSON.Int (concat $s "totalServerFailure") | formatNumber }}</div></div>
+      <div><div class="size-h6 color-subdue">Clients</div><div class="size-h2 color-highlight">{{ $day.JSON.Int (concat $s "totalClients") }}</div></div>
+      <div><div class="size-h6 color-subdue">Domains on lists</div><div class="size-h2 color-highlight">{{ $day.JSON.Int (concat $s "blockListZones") | formatNumber }}</div></div>
+    </div>
+
+    <div class="flex justify-between items-baseline margin-top-20 size-h6" style="gap:1rem;flex-wrap:wrap;">
+      <span class="color-subdue">10-minute bars, both nodes</span>
+      <span class="flex" style="gap:1.2rem;">
+        <span><span class="tdns-key" style="background:var(--color-negative);"></span> blocked</span>
+        <span><span class="tdns-key" style="background:var(--color-primary);"></span> recursive</span>
+        <span><span class="tdns-key" style="background:var(--color-text-subdue);"></span> cached</span>
+        <span><span class="tdns-key" style="background:var(--tdns-auth);"></span> authoritative</span>
+      </span>
+    </div>
+
+    {{ $end := now }}{{ $end = $end.Truncate (duration "10m") }}
+    {{ $max := 1 }}
+    <div class="tdns-chart">
+      <div class="tdns-bars">
+      {{ range $w := 12 }}
+        {{ $ws := $end.Add (duration (printf "-%dm" (mul (sub 12 $w) 120))) }}
+        {{ $we := $ws.Add (duration "119m") }}
+        {{ $r := newRequest $api
+            | withParameter "token" "${TECHNITIUM_TOKEN}"
+            | withParameter "type" "Custom"
+            | withParameter "node" "cluster"
+            | withParameter "utc" "true"
+            | withParameter "start" (formatTime "2006-01-02T15:04:05Z" $ws.UTC)
+            | withParameter "end" (formatTime "2006-01-02T15:04:05Z" $we.UTC)
+            | getResponse }}
+        {{ $d := "response.mainChartData.datasets.#(label==\"" }}
+        {{ $T := $r.JSON.Array (concat $d "Total\").data") }}
+        {{ $B := $r.JSON.Array (concat $d "Blocked\").data") }}
+        {{ $R := $r.JSON.Array (concat $d "Recursive\").data") }}
+        {{ $C := $r.JSON.Array (concat $d "Cached\").data") }}
+        {{ $A := $r.JSON.Array (concat $d "Authoritative\").data") }}
+        {{ $F := $r.JSON.Array (concat $d "Server Failure\").data") }}
+        {{ $t := 0 }}{{ $b := 0 }}{{ $re := 0 }}{{ $c := 0 }}{{ $a := 0 }}{{ $f := 0 }}
+        {{ range $j, $x := $T }}
+          {{ $t = add $t ($x.Int "") }}
+          {{ $b = add $b ((index $B $j).Int "") }}
+          {{ $re = add $re ((index $R $j).Int "") }}
+          {{ $c = add $c ((index $C $j).Int "") }}
+          {{ $a = add $a ((index $A $j).Int "") }}
+          {{ $f = add $f ((index $F $j).Int "") }}
+          {{ if eq (mod $j 10) 9 }}
+            {{ if gt $t $max }}{{ $max = $t }}{{ end }}
+            {{ $bs := $ws.Add (duration (printf "%dm" (sub $j 9))) }}
+            {{ $be := $bs.Add (duration "10m") }}
+            {{ $hm := formatTime "15:04" $bs }}
+            <div class="tdns-bar" style="--v:{{ $t }}" title="{{ $hm }}–{{ formatTime "15:04" $be }}  ·  {{ formatNumber $t }} queries&#10;blocked {{ formatNumber $b }} · recursive {{ formatNumber $re }} · cached {{ formatNumber $c }} · authoritative {{ formatNumber $a }}{{ if gt $f 0 }}&#10;server failures {{ formatNumber $f }}{{ end }}">
+              <div class="tdns-stack">
+                {{ if gt $b 0 }}<div style="flex-grow:{{ $b }};background:var(--color-negative);"></div>{{ end }}
+                {{ if gt $re 0 }}<div style="flex-grow:{{ $re }};background:var(--color-primary);"></div>{{ end }}
+                {{ if gt $c 0 }}<div style="flex-grow:{{ $c }};background:var(--color-text-subdue);"></div>{{ end }}
+                {{ if gt $a 0 }}<div style="flex-grow:{{ $a }};background:var(--tdns-auth);"></div>{{ end }}
+              </div>
+              {{ if findMatch "^(00|03|06|09|12|15|18|21):00$" $hm }}<span class="tdns-tick">{{ $hm }}</span>{{ end }}
+            </div>
+            {{ $t = 0 }}{{ $b = 0 }}{{ $re = 0 }}{{ $c = 0 }}{{ $a = 0 }}{{ $f = 0 }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      </div>
+    </div>
+    <div class="size-h6 color-subdue margin-top-5" style="text-align:right;">peak {{ formatNumber $max }} queries / 10 min, updated <span class="tdns-updated">{{ formatTime "15:04" now }}</span></div>
+    <style>
+      body { --tdns-auth: color-mix(in srgb, var(--color-primary) 35%, var(--color-widget-background)); }
+      .tdns-chart { --tdns-max: {{ $max }}; }
+      .tdns-key { display:inline-block; width:.7em; height:.7em; border-radius:2px; }
+      .tdns-chart { position:relative; height:150px; margin-top:.8rem; margin-bottom:1.6em;
+        border-bottom:1px solid var(--color-separator);
+        background:repeating-linear-gradient(to top, transparent 0 37px, var(--color-separator) 37px 38px); }
+      .tdns-bars { position:absolute; inset:0; display:flex; align-items:flex-end; gap:1px; }
+      .tdns-bar { position:relative; flex:1 1 0; min-width:0; height:100%; display:flex; align-items:flex-end; cursor:default; }
+      .tdns-bar:hover .tdns-stack { filter:brightness(1.35); }
+      .tdns-stack { width:100%; height:calc(var(--v) * 100% / var(--tdns-max)); display:flex; flex-direction:column-reverse;
+        gap:1px; border-radius:2px 2px 0 0; overflow:hidden; }
+      .tdns-stack > div { flex-basis:0; min-height:1px; }
+      .tdns-tick { position:absolute; left:0; top:100%; margin-top:.35em; transform:translateX(-50%);
+        white-space:nowrap; font-size:var(--font-size-h6); color:var(--color-text-subdue); }
+    </style>
+
+    {{/* Breakdowns of the 24 h totals: one row = label, count, share, thin bar. */}}
+    <div class="flex flex-wrap margin-top-20" style="gap:1.5rem 3rem;">
+      <div style="flex:1 1 200px;min-width:0;">
+        <div class="size-h5 color-highlight">Answered by</div>
+        <ul class="list list-gap-4 margin-top-5 size-h6">
+        {{ $v := $day.JSON.Array "response.queryResponseChartData.datasets.0.data" }}
+        {{ range $i, $k := $day.JSON.Array "response.queryResponseChartData.labels" }}
+          {{ $n := (index $v $i).Int "" }}{{ $p := div (mul (toFloat $n) 100.0) $tf }}
+          <li><div class="flex justify-between" style="gap:1rem;"><span>{{ $k.String "" }}</span><span class="color-subdue">{{ formatNumber $n }} · {{ printf "%.1f" $p }}&nbsp;%</span></div>
+            <div class="tdns-meter"><div style="width:{{ printf "%.2f" $p }}%;"></div></div></li>
+        {{ end }}
+        </ul>
+      </div>
+      <div style="flex:1 1 200px;min-width:0;">
+        <div class="size-h5 color-highlight">Responses</div>
+        <ul class="list list-gap-4 margin-top-5 size-h6">
+        {{ range $k := $day.JSON.Array "response.stats|@keys" }}
+          {{ $key := $k.String "" }}
+          {{ if or (eq $key "totalNoError") (eq $key "totalNxDomain") (eq $key "totalServerFailure") (eq $key "totalRefused") }}
+            {{ $n := $day.JSON.Int (concat $s $key) }}{{ $p := div (mul (toFloat $n) 100.0) $tf }}
+            {{ $name := trimPrefix "total" $key }}
+            <li><div class="flex justify-between" style="gap:1rem;"><span{{ if and (gt $n 0) (or (eq $name "ServerFailure") (eq $name "Refused")) }} class="color-negative"{{ end }}>{{ $name }}</span><span class="color-subdue">{{ formatNumber $n }} · {{ printf "%.1f" $p }}&nbsp;%</span></div>
+              <div class="tdns-meter"><div style="width:{{ printf "%.2f" $p }}%;"></div></div></li>
+          {{ end }}
+        {{ end }}
+        </ul>
+      </div>
+      <div style="flex:1 1 200px;min-width:0;">
+        <div class="size-h5 color-highlight">Query types</div>
+        <ul class="list list-gap-4 margin-top-5 size-h6">
+        {{ $v := $day.JSON.Array "response.queryTypeChartData.datasets.0.data" }}
+        {{ range $i, $k := $day.JSON.Array "response.queryTypeChartData.labels" }}
+          {{ $n := (index $v $i).Int "" }}{{ $p := div (mul (toFloat $n) 100.0) $tf }}
+          <li><div class="flex justify-between" style="gap:1rem;"><span>{{ $k.String "" }}</span><span class="color-subdue">{{ formatNumber $n }} · {{ printf "%.1f" $p }}&nbsp;%</span></div>
+            <div class="tdns-meter"><div style="width:{{ printf "%.2f" $p }}%;"></div></div></li>
+        {{ end }}
+        </ul>
+      </div>
+      <div style="flex:1 1 200px;min-width:0;">
+        <div class="size-h5 color-highlight">Protocols</div>
+        <ul class="list list-gap-4 margin-top-5 size-h6">
+        {{ $v := $day.JSON.Array "response.protocolTypeChartData.datasets.0.data" }}
+        {{ range $i, $k := $day.JSON.Array "response.protocolTypeChartData.labels" }}
+          {{ $n := (index $v $i).Int "" }}{{ $p := div (mul (toFloat $n) 100.0) $tf }}
+          <li><div class="flex justify-between" style="gap:1rem;"><span>{{ $k.String "" | replaceAll "Udp" "UDP" | replaceAll "Tcp" "TCP" | replaceAll "Https" "DoH" | replaceAll "Tls" "DoT" | replaceAll "Quic" "DoQ" }}</span><span class="color-subdue">{{ formatNumber $n }} · {{ printf "%.1f" $p }}&nbsp;%</span></div>
+            <div class="tdns-meter"><div style="width:{{ printf "%.2f" $p }}%;"></div></div></li>
+        {{ end }}
+        </ul>
+      </div>
+    </div>
+    <style>
+      .tdns-meter { height:3px; margin-top:3px; border-radius:2px; background:var(--color-separator); }
+      .tdns-meter > div { height:100%; border-radius:2px; background:var(--color-text-subdue); }
+    </style>
+    {{ end }}

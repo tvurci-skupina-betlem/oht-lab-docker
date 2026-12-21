@@ -34,3 +34,4 @@ theme:
 pages:
   - $include: home.yml
   - $include: infra.yml
+  - $include: network.yml

@@ -1,0 +1,48 @@
+- type: custom-api
+  # Technitium top lists for the last 24 h, both cluster nodes together.
+  # Clients are IP addresses only: Technitium does not resolve their names.
+  title: DNS top lists (24 h)
+  title-url: https://192.168.50.105:53443
+  cache: 10m
+  update-interval: 10m  # Dynacat: see technitium-activity.yml
+  template: |
+    {{ $api := "http://192.168.50.105:5380/api/dashboard/stats/getTop" }}
+    <div class="flex flex-wrap" style="gap:1.5rem 3rem;">
+    {{ range $col := 3 }}
+      {{ $type := "TopDomains" }}{{ $head := "Domains" }}
+      {{ if eq $col 1 }}{{ $type = "TopBlockedDomains" }}{{ $head = "Blocked domains" }}{{ end }}
+      {{ if eq $col 2 }}{{ $type = "TopClients" }}{{ $head = "Clients" }}{{ end }}
+      {{ $r := newRequest $api
+          | withParameter "token" "${TECHNITIUM_TOKEN}"
+          | withParameter "type" "LastDay"
+          | withParameter "node" "cluster"
+          | withParameter "statsType" $type
+          | withParameter "limit" "10"
+          | getResponse }}
+      {{ $key := concat "response." (replaceAll "Top" "top" $type) }}
+      {{ $items := $r.JSON.Array $key }}
+      {{ $top := 1 }}{{ if $items }}{{ $top = (index $items 0).Int "hits" }}{{ end }}
+      <div style="flex:1 1 240px;min-width:0;">
+        <div class="size-h5 color-highlight">{{ $head }}</div>
+        {{ if ne ($r.JSON.String "status") "ok" }}
+          <p class="color-negative size-h6 margin-top-5">{{ $r.Response.Status }} {{ $r.JSON.String "errorMessage" }}</p>
+        {{ else if not $items }}
+          <p class="color-subdue size-h6 margin-top-5">None in the last 24 h</p>
+        {{ else }}
+        <ul class="list list-gap-4 margin-top-5 size-h6">
+        {{ range $items }}
+          {{ $n := .Int "hits" }}
+          <li><div class="flex justify-between" style="gap:1rem;">
+                <span class="text-truncate" title="{{ .String "name" }}">{{ .String "name" }}{{ if .Bool "rateLimited" }} <span class="color-negative">rate-limited</span>{{ end }}</span>
+                <span class="color-subdue">{{ formatNumber $n }}</span></div>
+              <div class="tdns-meter"><div style="width:{{ printf "%.2f" (div (mul (toFloat $n) 100.0) (toFloat $top)) }}%;{{ if eq $col 1 }}background:var(--color-negative);{{ end }}"></div></div></li>
+        {{ end }}
+        </ul>
+        {{ end }}
+      </div>
+    {{ end }}
+    </div>
+    <style>
+      .tdns-meter { height:3px; margin-top:3px; border-radius:2px; background:var(--color-separator); }
+      .tdns-meter > div { height:100%; border-radius:2px; background:var(--color-text-subdue); }
+    </style>
