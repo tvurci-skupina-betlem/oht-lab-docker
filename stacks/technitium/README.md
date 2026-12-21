@@ -1,7 +1,8 @@
 # Technitium DNS
 
 Recursive DNS resolver with ad blocking and the local `betlem.cloud` split
-horizon. Meant to replace the two Pi-hole LXCs, so DNS keeps working when the
+horizon. Serves the LAN DNS addresses `10.10.10.10` and `10.10.10.11` since
+2026-12-21, replacing the two Pi-hole LXCs, so DNS keeps working when the
 Proxmox cluster or Ceph is down.
 
 ## Deployment model
@@ -14,7 +15,8 @@ Proxmox cluster or Ceph is down.
   (`TECHNITIUM_HOSTNAME`, `TECHNITIUM_WEB_ADDRESSES`)
 - Both nodes form a Technitium cluster (see [Cluster](#cluster)); keep
   `TECHNITIUM_IMAGE_TAG` identical on both stacks
-- DNS: UDP/TCP 53 on every host address (LAN and tailnet)
+- DNS: UDP/TCP 53 on every host address (LAN, tailnet and the client
+  address `10.10.10.10` or `10.10.10.11`, see [Client addresses](#client-addresses))
 - Web console: `http://192.168.50.105:5380`, bound only to the addresses in
   `TECHNITIUM_WEB_ADDRESSES` (LAN IP and `127.0.0.1` for the healthcheck)
 - Data: `/opt/appdata/technitium` on local disk, mounted at `/etc/dns`
@@ -118,15 +120,55 @@ and the Cloudflare 100 MB per-request upload limit.
   added at Cloudflare, copy them here or LAN clients will not see them.
 - Nextcloud already trusts Caddy as a proxy (`trusted_proxies`), so the LAN
   path needs no Nextcloud change.
-- Until clients move off the Pi-holes, both Pi-holes (CT 101, CT 301) carry
-  the same split horizon: `192.168.50.115 sapoutdoor.cloud` in `dns.hosts`
-  and `/etc/dnsmasq.d/96-sapoutdoor-cloud.conf` (`local=/sapoutdoor.cloud/`
-  plus an empty `HTTPS` record), added 2026-11-27.
 
 ```sh
 dig +short @192.168.50.105 sapoutdoor.cloud A      # 192.168.50.115
 dig +short @192.168.50.201 sapoutdoor.cloud AAAA   # empty
 ```
+
+## Client addresses
+
+Clients use `10.10.10.10` and `10.10.10.11` (handed out by DHCP and set as
+`nameserver` in the docker LXCs). These are not a real subnet: the ASUS router
+has static host routes that send each address to the node that holds it.
+
+| Address       | Node    | ASUS route gateway | Held by                       |
+| ------------- | ------- | ------------------ | ----------------------------- |
+| `10.10.10.10` | docker5 | `192.168.50.105`   | NetworkManager `netplan-eth0` |
+| `10.10.10.11` | docker1 | `192.168.50.201`   | CT 201 `net1` (`eth1`)        |
+
+Both are extra `/32` addresses next to the node's LAN address.
+
+Technitium listens on `0.0.0.0:53`, so it answers on the extra address with
+no config change. Replies leave from that address through the default route.
+
+```sh
+# docker5
+sudo nmcli con mod netplan-eth0 +ipv4.addresses 10.10.10.10/32
+sudo nmcli device reapply eth0
+# pve1, docker1
+sudo pct set 201 -net1 name=eth1,bridge=vmbr0,ip=10.10.10.11/32,type=veth
+```
+
+Tailnet clients reach both addresses through the subnet router
+`oht-lab-tailscale-ha-exit`, which advertises `10.10.10.0/24`.
+
+### Pi-hole retirement (2026-12-21)
+
+- Before: Pi-hole CT 101 (pve2) and CT 301 (pve3) held the addresses on the
+  port-less bridge `vmbr1`, and the ASUS routes pointed at pve2 and pve3.
+- Moved `.11` first, then `.10`, by changing only the ASUS route gateway.
+- Pi-hole-only local names `oht-nas1`, `nas1.betlem` and `swarm.betlem` were
+  dropped on purpose; use the IP addresses.
+- CT 101 and CT 301 are stopped with `onboot: 0`, not deleted. `vmbr1` on
+  pve2 and pve3 is kept but `inet manual`, its address commented out
+  (backup `/root/interfaces.bak-20261221-retire-pihole`).
+- The Pi-hole split-horizon workaround (`dns.hosts`, `97-…`, `98-…` files) is
+  no longer needed for new public `*.betlem.cloud` hostnames.
+
+Rollback: on pve2/pve3 restore the `vmbr1` address (file and `ip addr add`),
+start the CT, then point the ASUS route back to `192.168.50.102` or
+`192.168.50.103`.
 
 ## Backup and restore
 

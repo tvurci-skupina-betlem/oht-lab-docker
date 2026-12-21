@@ -104,9 +104,7 @@ git.betlem.cloud {
 
 Published as a Cloudflare Tunnel public hostname `git.betlem.cloud` →
 `https://192.168.50.115` (Caddy), like the other public hosts. LAN clients
-resolve it to Caddy through the local `betlem.cloud` zone; the Pi-hole
-split-horizon entries (`dns.hosts`, `97-…`, `98-…`) are needed while Pi-hole
-still answers.
+resolve it to Caddy through the local `betlem.cloud` zone in Technitium.
 
 Large pushes: Cloudflare limits a request body to 100 MB on the free plan,
 so a big first push or large LFS objects fail over the public hostname.

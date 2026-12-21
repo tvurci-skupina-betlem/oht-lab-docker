@@ -29,24 +29,6 @@
           cache: 5m
           hour-format: 24h
 
-        - type: dns-stats
-          title: Pi-hole primary
-          title-url: https://pihole-primary.betlem.cloud/admin
-          service: pihole-v6
-          url: https://pihole-primary.betlem.cloud
-          password: ${PIHOLE_PRIMARY_PASSWORD}
-          cache: 5m
-          hour-format: 24h
-
-        - type: dns-stats
-          title: Pi-hole secondary
-          title-url: https://pihole-secondary.betlem.cloud/admin
-          service: pihole-v6
-          url: https://pihole-secondary.betlem.cloud
-          password: ${PIHOLE_SECONDARY_PASSWORD}
-          cache: 5m
-          hour-format: 24h
-
     - size: full
       widgets:
         - type: search

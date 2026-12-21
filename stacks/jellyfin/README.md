@@ -11,8 +11,8 @@ OHT-LAB via Komodo.
 - Image: `jellyfin/jellyfin`, pinned by `JELLYFIN_IMAGE_TAG`
 - Host port: `8096` on `192.168.50.201`
 - Hostname: `jellyfin.betlem.cloud`, public through the Cloudflare Tunnel
-  (Caddy → `192.168.50.201:8096`). In the LAN, Pi-hole sends it straight to
-  Caddy.
+  (Caddy → `192.168.50.201:8096`). In the LAN, Technitium sends it straight
+  to Caddy.
 - Risk accepted on 2026-12-03: Cloudflare's terms do not allow serving
   mostly video through its proxy. If Cloudflare limits the account, move
   Jellyfin to Tailscale or a DNS-only record with a port forward.

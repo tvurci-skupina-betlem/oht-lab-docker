@@ -43,7 +43,6 @@ everywhere, including comments; each must be defined in `compose.yml`.
 | `PROXMOX_TOKEN_ID/SECRET`   | `HOMEPAGE_PROXMOX_TOKEN_ID/SECRET`       |
 | `KOMODO_API_KEY/SECRET`     | `HOMEPAGE_KOMODO_API_KEY/SECRET`         |
 | `BESZEL_PASSWORD`           | `BESZEL_DASHBOARD_PASSWORD`              |
-| `PIHOLE_*_PASSWORD`         | `HOMEPAGE_PIHOLE_*_APP_PASSWORD`         |
 
 ## Exposure and authentication
 

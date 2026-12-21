@@ -21,7 +21,7 @@ TLS broker. No public DNS record or HTTP reverse proxy.
 - Frigate: `oht-frigate`, MQTT enabled with system CA trust.
 - All 48 previously active MQTT entities preserved. Restored-state light control
   passed. Broker restart preserved a retained probe and all clients reconnected.
-- DNS A record `.205` exists in Technitium and both legacy Pi-holes. No public A.
+- DNS A record `.205` exists in Technitium. No public A.
 - Certificate expiry: 2027-03-04. Certbot DNS-01 renewal timer is enabled; a
   staging renewal with the deployment hook succeeded.
 - Uptime Kuma monitor 62 checks TCP availability and is up. A separate push
