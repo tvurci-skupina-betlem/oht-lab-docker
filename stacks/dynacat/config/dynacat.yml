@@ -23,3 +23,4 @@ theme:
 pages:
   - $include: ../glance/home.yml
   - $include: ../glance/infra.yml
+  - $include: ../glance/network.yml

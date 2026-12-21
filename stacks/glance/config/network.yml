@@ -1,0 +1,14 @@
+- name: Network
+  # Network page: DNS detail from Technitium (both cluster nodes).
+  # The Home page keeps the small dns-stats widgets.
+  slug: network
+  width: wide
+  columns:
+    - size: full
+      widgets:
+        - $include: widgets/technitium-activity.yml
+        - $include: widgets/technitium-top.yml
+
+    - size: small
+      widgets:
+        - $include: widgets/technitium-nodes.yml

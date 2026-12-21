@@ -1,0 +1,94 @@
+- type: custom-api
+  # Technitium per node (no node= parameter: each node answers for itself),
+  # last 24 h. Shows how the load splits between primary and secondary.
+  title: DNS nodes
+  cache: 5m
+  update-interval: 5m  # Dynacat: see technitium-activity.yml
+  template: |
+    <ul class="list list-gap-14">
+    {{ range $i := 2 }}
+      {{ $name := "Primary" }}{{ $host := "192.168.50.105" }}{{ $where := "docker5 on oht-lab5" }}
+      {{ if eq $i 1 }}{{ $name = "Secondary" }}{{ $host = "192.168.50.201" }}{{ $where = "docker1 on pve1" }}{{ end }}
+      {{ $r := newRequest (concat "http://" $host ":5380/api/dashboard/stats/get")
+          | withParameter "token" "${TECHNITIUM_TOKEN}"
+          | withParameter "type" "LastDay"
+          | getResponse }}
+      <li>
+        <div class="flex justify-between items-center">
+          <a class="size-h4 color-highlight" href="https://{{ $host }}:53443" target="_blank">{{ $name }}</a>
+          {{ if eq ($r.JSON.String "status") "ok" }}
+            <span class="size-h5 color-positive">up</span>
+          {{ else }}
+            <span class="size-h5 color-negative">down</span>
+          {{ end }}
+        </div>
+        <div class="size-h6 color-subdue">{{ $host }} · {{ $where }}</div>
+        {{ if eq ($r.JSON.String "status") "ok" }}
+        {{ $q := $r.JSON.Int "response.stats.totalQueries" }}
+        <ul class="list-horizontal-text size-h6 margin-top-5">
+          <li>{{ formatNumber $q }} queries</li>
+          <li>{{ $r.JSON.Int "response.stats.totalBlocked" | formatNumber }} blocked</li>
+          <li>{{ $r.JSON.Int "response.stats.totalClients" }} clients</li>
+          <li>{{ $r.JSON.Int "response.stats.cachedEntries" | formatNumber }} in cache</li>
+          <li>{{ $r.JSON.Int "response.stats.zones" }} zones</li>
+        </ul>
+        {{ end }}
+      </li>
+    {{ end }}
+    </ul>
+
+- type: custom-api
+  # Last 60 minutes, one bar per minute, both nodes together.
+  title: DNS per minute (1 h)
+  cache: 1m
+  update-interval: 1m  # Dynacat: see technitium-activity.yml
+  template: |
+    {{ $r := newRequest "http://192.168.50.105:5380/api/dashboard/stats/get"
+        | withParameter "token" "${TECHNITIUM_TOKEN}"
+        | withParameter "type" "LastHour"
+        | withParameter "node" "cluster"
+        | withParameter "utc" "true"
+        | getResponse }}
+    {{ if ne ($r.JSON.String "status") "ok" }}
+      <p class="color-negative">Technitium unavailable ({{ $r.Response.Status }})</p>
+    {{ else }}
+    {{ $d := "response.mainChartData.datasets.#(label==\"" }}
+    {{ $T := $r.JSON.Array (concat $d "Total\").data") }}
+    {{ $B := $r.JSON.Array (concat $d "Blocked\").data") }}
+    {{ $R := $r.JSON.Array (concat $d "Recursive\").data") }}
+    {{ $C := $r.JSON.Array (concat $d "Cached\").data") }}
+    {{ $A := $r.JSON.Array (concat $d "Authoritative\").data") }}
+    {{ $L := $r.JSON.Array "response.mainChartData.labels" }}
+    {{ $max := 1 }}{{ range $T }}{{ if gt (.Int "") $max }}{{ $max = .Int "" }}{{ end }}{{ end }}
+    <div class="flex justify-between size-h6">
+      <span class="color-subdue">per minute</span>
+      <span class="color-highlight">{{ $r.JSON.Int "response.stats.totalQueries" | formatNumber }} queries</span>
+    </div>
+    <div class="tdns-mini" style="--tdns-max:{{ $max }}">
+    {{ range $j, $x := $T }}
+      {{ $t := $x.Int "" }}{{ $b := (index $B $j).Int "" }}{{ $re := (index $R $j).Int "" }}{{ $c := (index $C $j).Int "" }}{{ $a := (index $A $j).Int "" }}
+      {{ $ts := parseTime "rfc3339" ((index $L $j).String "") }}
+      <div class="tdns-bar" style="--v:{{ $t }}" title="{{ formatTime "15:04" $ts.Local }}  ·  {{ formatNumber $t }} queries&#10;blocked {{ $b }} · recursive {{ $re }} · cached {{ $c }} · authoritative {{ $a }}">
+        <div class="tdns-stack">
+          {{ if gt $b 0 }}<div style="flex-grow:{{ $b }};background:var(--color-negative);"></div>{{ end }}
+          {{ if gt $re 0 }}<div style="flex-grow:{{ $re }};background:var(--color-primary);"></div>{{ end }}
+          {{ if gt $c 0 }}<div style="flex-grow:{{ $c }};background:var(--color-text-subdue);"></div>{{ end }}
+          {{ if gt $a 0 }}<div style="flex-grow:{{ $a }};background:var(--tdns-auth);"></div>{{ end }}
+        </div>
+      </div>
+    {{ end }}
+    </div>
+    <div class="flex justify-between size-h6 color-subdue margin-top-5">
+      <span>−60 min</span><span>peak {{ $max }} / min</span><span>now</span>
+    </div>
+    <style>
+      body { --tdns-auth: color-mix(in srgb, var(--color-primary) 35%, var(--color-widget-background)); }
+      .tdns-mini { display:flex; align-items:flex-end; gap:1px; height:70px; margin-top:.6rem;
+        border-bottom:1px solid var(--color-separator); }
+      .tdns-mini .tdns-bar { flex:1 1 0; min-width:0; height:100%; display:flex; align-items:flex-end; cursor:default; }
+      .tdns-mini .tdns-bar:hover .tdns-stack { filter:brightness(1.35); }
+      .tdns-mini .tdns-stack { width:100%; height:calc(var(--v) * 100% / var(--tdns-max)); display:flex;
+        flex-direction:column-reverse; border-radius:1px 1px 0 0; overflow:hidden; }
+      .tdns-mini .tdns-stack > div { flex-basis:0; min-height:1px; }
+    </style>
+    {{ end }}

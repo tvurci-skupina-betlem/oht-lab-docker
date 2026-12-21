@@ -21,6 +21,17 @@ trial against Glance on the very same pages.
 Put Dynacat-only pages or widgets in this `config/` directory and include them
 from `dynacat.yml`, so the shared Glance pages stay valid for Glance.
 
+## Refresh and `cache` (custom-api)
+
+Dynacat polls every `custom-api` widget from the browser, by default every
+10 s, and the widget content endpoint re-runs the template on each request,
+whatever `cache` says (seen on 3.0.2). A template that logs in therefore logs
+in every 10 s per open tab: the Pi-hole widget trial on 2026-12-21 filled all
+16 Pi-hole API seats (`429 Too Many Requests`) within minutes.
+
+Always set `update-interval` next to `cache` on `custom-api` widgets in the
+shared Glance files. Glance ignores the key.
+
 ## UI editor
 
 Production mounts the config read-only, so the editor cannot save there
