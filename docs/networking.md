@@ -15,7 +15,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Service        | Hostname                  | Node    | Host Port | Exposure |
 | -------------- | ------------------------- | ------- | --------- | -------- |
 | Homepage       | homepage.betlem.cloud     | docker3 | 3000      | 🔒       |
-| Home Assistant | ha.betlem.cloud           | VM 303  | 8123      | 🔒       |
+| Home Assistant | ha.betlem.cloud           | VM 303  | 8123      | 🔓       |
 | Dynacat        | dynacat.betlem.cloud      | docker3 | 8084      | 🔒       |
 | Glance         | glance.betlem.cloud       | docker3 | 8082      | 🔒       |
 | Dashwise       | dashwise.betlem.cloud     | docker3 | 3016      | 🔒       |
@@ -26,7 +26,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Bambuddy       | bumbuddy.betlem.cloud     | docker2 | 8000      | 🔓       |
 | Trek           | trek.betlem.cloud         | docker2 | 3000      | 🔓       |
 | Mealie         | kucharka.betlem.cloud     | docker2 | 9925      | 🔓       |
-| OdoDash        | auta.betlem.cloud         | docker2 | 5050      | 🔓       |
+| OdoDash        | auta.betlem.cloud         | docker2 | 5050      | 🔒       |
 | Euro-Office    | office.sapoutdoor.cloud   | docker2 | 8091      | 🔓       |
 | SoulSync       | soulsync.betlem.cloud     | docker4 | 8008      | 🔒       |
 | Navidrome      | music.betlem.cloud        | docker4 | 4533      | 🔓       |
@@ -35,7 +35,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Explo          | explo.betlem.cloud        | docker4 | 7288      | 🔒       |
 | Mornye         | mornye.betlem.cloud       | docker4 | 8085      | 🔒       |
 | qBittorrent    | downloads.betlem.cloud    | docker4 | 8080      | 🔒       |
-| Feishin        | player.betlem.cloud       | docker1 | 9180      | 🔓       |
+| Feishin        | player.betlem.cloud       | docker1 | 9180      | 🔒       |
 | Komodo Core    | komodo.betlem.cloud       | docker2 | 9120      | 🔓       |
 | Dockge         | dockge.betlem.cloud       | docker2 | 5001      | 🔒       |
 | Technitium 1   | 10.10.10.10, .105         | docker5 | 53, 5380  | LAN only |
@@ -53,8 +53,13 @@ reverse proxy routes, and tunnel dependencies here.
 | Homepage dev   | homepage-dev.betlem.cloud | docker3 | 3010      | 🔒       |
 | Glance dev     | glance-dev.betlem.cloud   | docker3 | 8083      | 🔒       |
 | Dynacat dev    | dynacat-dev.betlem.cloud  | docker3 | 8085      | 🔒       |
+| PairDrop       | drop.hlav.ac              | docker3 | 3030      | 🔓       |
+| Zigbee2MQTT    | zigbee.betlem.cloud       | CT 205  | 8099      | 🔒       |
+| MQTT broker    | mqtt.betlem.cloud         | CT 205  | 8883      | LAN only |
 | Shlink         | hlav.ac                   | CT 205  | 8080      | 🔓       |
 | Shlink admin   | shlink.betlem.cloud       | CT 205  | 8081      | 🔒       |
 
 🔓 Public exposure means a `CNAME` record has been set up at Cloudflare DNS.
-🔒 Private exposure means only Betlem local DNS has this `CNAME` record.
+🔒 Private exposure means only Betlem local DNS resolves the name. Its wildcard
+record sends every `*.betlem.cloud` name to Caddy, so a new private service
+needs only a Caddy site.

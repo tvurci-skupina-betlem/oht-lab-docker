@@ -92,6 +92,10 @@ public names reach the same services through Cloudflare Tunnel.
   `dns.hosts` + `local=` + `dns-rr` workaround.
 - Side effect: other record types published at Cloudflare (`MX`, `TXT`) are
   not visible from the LAN either.
+- This also hides `_acme-challenge` records, so an ACME client that checks
+  DNS-01 propagation through Technitium times out. Caddy (CT 104) therefore
+  has the global option `tls_resolvers 1.1.1.1 1.0.0.1` since 2026-12-23. Any
+  other DNS-01 client on the LAN needs public resolvers too.
 - Bare hostnames (`OHT-5`) and the `.lan` suffix are not served. The ASUS
   router answers bare DHCP names only, not under `.lan`, and has no reverse
   zone, so no forwarder zones point at it.
