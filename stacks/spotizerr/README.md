@@ -3,6 +3,10 @@
 [Spotizerr Phoenix](https://lavaforge.org/spotizerrphoenix/spotizerr-phoenix)
 music library tool deployed on OHT-LAB via Komodo.
 
+**Status:** stopped since 2026-12-03, because the account login did not
+complete. Replaced by [Mornye](../mornye/README.md). The stack stays in the
+repository and in Komodo; `spotizerr.betlem.cloud` returns `502` meanwhile.
+
 ## Deployment model
 
 - Mode: Docker Compose, single instance
