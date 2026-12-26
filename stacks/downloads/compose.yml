@@ -1,21 +1,55 @@
 name: downloads
 
 services:
+  # VPN client. qBittorrent shares this network namespace, so it can only reach
+  # the internet through the tunnel; if the tunnel drops, traffic stops.
+  gluetun:
+    image: qmcgaw/gluetun:${GLUETUN_IMAGE_TAG:-v3.41.3}
+    container_name: downloads-gluetun
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+    ports:
+      # qBittorrent web UI. The peer port is reachable only through the VPN.
+      - "${DOWNLOADS_BIND_IP:-127.0.0.1}:${QBITTORRENT_WEBUI_PORT:-8080}:8080"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-airvpn}
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY:?WIREGUARD_PRIVATE_KEY is required}
+      WIREGUARD_PRESHARED_KEY: ${WIREGUARD_PRESHARED_KEY:?WIREGUARD_PRESHARED_KEY is required}
+      # IPv4 address only (x.x.x.x/32).
+      WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES:?WIREGUARD_ADDRESSES is required}
+      SERVER_COUNTRIES: ${VPN_SERVER_COUNTRIES:-}
+      # Must match the port reserved at the VPN provider.
+      FIREWALL_VPN_INPUT_PORTS: ${QBITTORRENT_LISTEN_PORT:-4407}
+      # Keep the provider server list fresh.
+      UPDATER_PERIOD: 24h
+
+    volumes:
+      - gluetun-data:/gluetun
+
+    labels:
+      oht.stack: downloads
+      oht.owner: oht-lab
+
   qbittorrent:
     # Keep on 5.2.x until trackers whitelist newer clients.
     image: lscr.io/linuxserver/qbittorrent:${QBITTORRENT_IMAGE_TAG:-5.2.4_v2.0.15-ls481}
     container_name: qbittorrent
     restart: unless-stopped
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
     # linuxserver image: starts as root, drops to PUID/PGID.
 
     security_opt:
       - no-new-privileges:true
-
-    ports:
-      - "${DOWNLOADS_BIND_IP:-127.0.0.1}:${QBITTORRENT_WEBUI_PORT:-8080}:8080"
-      # Peer listen port; forward it on the router for incoming connections.
-      - "${QBITTORRENT_LISTEN_PORT:-4407}:${QBITTORRENT_LISTEN_PORT:-4407}"
-      - "${QBITTORRENT_LISTEN_PORT:-4407}:${QBITTORRENT_LISTEN_PORT:-4407}/udp"
 
     environment:
       TZ: ${TZ:-Europe/Prague}
@@ -32,7 +66,24 @@ services:
       - ${DOWNLOADS_DATA_ROOT:?DOWNLOADS_DATA_ROOT is required}:/data
 
     healthcheck:
-      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:8080/"]
+      # A gluetun restart leaves this container in the old, dead network
+      # namespace, where port 9999 (gluetun health server) refuses connections.
+      # After 4 such checks in a row, stop PID 1: Docker then restarts the
+      # container and it joins the new namespace.
+      test:
+        - CMD-SHELL
+        - |
+          curl -s -o /dev/null --max-time 3 http://127.0.0.1:9999/
+          if [ $$? -eq 7 ]; then
+            echo x >> /tmp/vpn-lost
+            if [ "$$(wc -l < /tmp/vpn-lost)" -ge 4 ]; then
+              : > /tmp/vpn-lost
+              kill 1
+            fi
+            exit 1
+          fi
+          : > /tmp/vpn-lost
+          curl -fs --max-time 5 http://localhost:8080/ > /dev/null
       interval: 30s
       timeout: 10s
       retries: 3
@@ -41,3 +92,6 @@ services:
     labels:
       oht.stack: downloads
       oht.owner: oht-lab
+
+volumes:
+  gluetun-data:

@@ -1,0 +1,181 @@
+name: media-automation
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:${PROWLARR_IMAGE_TAG:-3.2.1.5871-ls174}
+    container_name: prowlarr
+    restart: unless-stopped
+    # linuxserver image: starts as root, drops to PUID/PGID.
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${PROWLARR_PORT:-9696}:9696"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+
+    volumes:
+      # SQLite config DB, node-local storage.
+      - ${MEDIA_AUTOMATION_APPDATA_ROOT:?MEDIA_AUTOMATION_APPDATA_ROOT is required}/prowlarr:/config
+
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: media-automation
+      oht.owner: oht-lab
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:${SONARR_IMAGE_TAG:-4.0.20.3014-ls11}
+    container_name: sonarr
+    restart: unless-stopped
+    # linuxserver image: starts as root, drops to PUID/PGID.
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${SONARR_PORT:-8989}:8989"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+      SONARR__AUTH__APIKEY: ${SONARR_API_KEY:?SONARR_API_KEY is required}
+
+    volumes:
+      # SQLite config DB, node-local storage.
+      - ${MEDIA_AUTOMATION_APPDATA_ROOT:?MEDIA_AUTOMATION_APPDATA_ROOT is required}/sonarr:/config
+      # Library and downloads on one mount, so imports can hardlink.
+      - ${MEDIA_AUTOMATION_DATA_ROOT:?MEDIA_AUTOMATION_DATA_ROOT is required}:/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:8989/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: media-automation
+      oht.owner: oht-lab
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:${RADARR_IMAGE_TAG:-7.1.2.11103-ls332}
+    container_name: radarr
+    restart: unless-stopped
+    # linuxserver image: starts as root, drops to PUID/PGID.
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${RADARR_PORT:-7878}:7878"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY:?RADARR_API_KEY is required}
+
+    volumes:
+      # SQLite config DB, node-local storage.
+      - ${MEDIA_AUTOMATION_APPDATA_ROOT:?MEDIA_AUTOMATION_APPDATA_ROOT is required}/radarr:/config
+      # Library and downloads on one mount, so imports can hardlink.
+      - ${MEDIA_AUTOMATION_DATA_ROOT:?MEDIA_AUTOMATION_DATA_ROOT is required}:/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: media-automation
+      oht.owner: oht-lab
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:${BAZARR_IMAGE_TAG:-v1.6.3-ls378}
+    container_name: bazarr
+    restart: unless-stopped
+    # linuxserver image: starts as root, drops to PUID/PGID.
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - "${MEDIA_AUTOMATION_BIND_IP:-127.0.0.1}:${BAZARR_PORT:-6767}:6767"
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+
+    volumes:
+      # SQLite config DB, node-local storage.
+      - ${MEDIA_AUTOMATION_APPDATA_ROOT:?MEDIA_AUTOMATION_APPDATA_ROOT is required}/bazarr:/config
+      # Library and downloads on one mount, so imports can hardlink.
+      - ${MEDIA_AUTOMATION_DATA_ROOT:?MEDIA_AUTOMATION_DATA_ROOT is required}:/data
+
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "--max-time", "5", "http://localhost:6767/api/system/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+    labels:
+      oht.stack: media-automation
+      oht.owner: oht-lab
+
+  unpackerr:
+    # Extracts archives for import, then removes only what it extracted.
+    image: ghcr.io/unpackerr/unpackerr:${UNPACKERR_IMAGE_TAG:-1.1.1}
+    container_name: unpackerr
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    # Distroless image without a shell, so no healthcheck.
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    depends_on:
+      sonarr:
+        condition: service_healthy
+      radarr:
+        condition: service_healthy
+
+    environment:
+      TZ: ${TZ:-Europe/Prague}
+      UN_SONARR_0_URL: http://sonarr:8989
+      UN_SONARR_0_API_KEY: ${SONARR_API_KEY:?SONARR_API_KEY is required}
+      UN_SONARR_0_PATHS_0: /data/torrents
+      UN_SONARR_0_DELETE_ORIG: "false"
+      UN_RADARR_0_URL: http://radarr:7878
+      UN_RADARR_0_API_KEY: ${RADARR_API_KEY:?RADARR_API_KEY is required}
+      UN_RADARR_0_PATHS_0: /data/torrents
+      UN_RADARR_0_DELETE_ORIG: "false"
+
+    volumes:
+      # Only the downloads folder, never the library.
+      - ${MEDIA_AUTOMATION_DATA_ROOT:?MEDIA_AUTOMATION_DATA_ROOT is required}/torrents:/data/torrents
+
+    labels:
+      oht.stack: media-automation
+      oht.owner: oht-lab
