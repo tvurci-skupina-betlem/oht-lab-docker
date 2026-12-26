@@ -26,7 +26,7 @@ services:
       WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES:?WIREGUARD_ADDRESSES is required}
       SERVER_COUNTRIES: ${VPN_SERVER_COUNTRIES:-}
       # Must match the port reserved at the VPN provider.
-      FIREWALL_VPN_INPUT_PORTS: ${QBITTORRENT_LISTEN_PORT:-4407}
+      FIREWALL_VPN_INPUT_PORTS: ${QBITTORRENT_LISTEN_PORT:-26008}
       # Keep the provider server list fresh.
       UPDATER_PERIOD: 24h
 
@@ -57,7 +57,7 @@ services:
       PGID: ${PGID:-1000}
       UMASK: ${UMASK:-002}
       WEBUI_PORT: "8080"
-      TORRENTING_PORT: ${QBITTORRENT_LISTEN_PORT:-4407}
+      TORRENTING_PORT: ${QBITTORRENT_LISTEN_PORT:-26008}
 
     volumes:
       # qBittorrent config and resume data, node-local storage.
