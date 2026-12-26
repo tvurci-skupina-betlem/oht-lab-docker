@@ -5,7 +5,7 @@ Download client on OHT-LAB, deployed via Komodo.
 - Mode: Docker Compose, single instance
 - Target: docker4
 - Services: `gluetun` (VPN client), `qbittorrent` (web UI port `8080`, peer
-  port `4407` through the VPN only)
+  port `26008` through the VPN only)
 - Reverse proxy: Caddy, LAN only
 - Storage: app data on node-local storage; the data root comes from
   Komodo variables.
