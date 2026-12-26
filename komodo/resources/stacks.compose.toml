@@ -1029,6 +1029,40 @@ DOWNLOADS_DATA_ROOT=/mnt/tank/media
 """
 
 [[stack]]
+name = "media-automation"
+description = "Media library tools."
+tags = ["compose", "docker4", "media", "ondra"]
+
+[stack.config]
+server = "docker4"
+git_provider = "github.com"
+git_account = "tvurci-skupina-betlem"
+repo = "tvurci-skupina-betlem/oht-lab-docker"
+branch = "main"
+file_paths = ["compose.yml"]
+run_directory = "stacks/media-automation"
+environment = """
+TZ=Europe/Prague
+PROWLARR_IMAGE_TAG=3.2.1.5871-ls174
+SONARR_IMAGE_TAG=4.0.20.3014-ls11
+RADARR_IMAGE_TAG=7.1.2.11103-ls332
+BAZARR_IMAGE_TAG=v1.6.3-ls378
+UNPACKERR_IMAGE_TAG=1.1.1
+MEDIA_AUTOMATION_BIND_IP=192.168.50.204
+PROWLARR_PORT=9696
+SONARR_PORT=8989
+RADARR_PORT=7878
+BAZARR_PORT=6767
+PUID=1000
+PGID=1000
+UMASK=002
+MEDIA_AUTOMATION_APPDATA_ROOT=[[MEDIA_APPDATA_ROOT]]
+MEDIA_AUTOMATION_DATA_ROOT=/mnt/tank/media
+SONARR_API_KEY=[[SONARR_API_KEY]]
+RADARR_API_KEY=[[RADARR_API_KEY]]
+"""
+
+[[stack]]
 name = "searxng"
 description = "SearXNG private metasearch on docker3, LAN only at search.betlem.cloud."
 tags = ["compose", "docker3", "search", "privacy", "ondra"]
