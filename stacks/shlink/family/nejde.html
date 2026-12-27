@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs" data-lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M1 7h22l8 9-8 9H1z%27 fill=%27%23ffdc3c%27 stroke=%27%231b1b1b%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <title data-cs="Stránka není dostupná | hlav.ac" data-en="Page not available | hlav.ac">Stránka není dostupná | hlav.ac</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --ink: #1b1b1b; --plate: #ffdc3c; --line: #1b1b1b; --muted: #565656; --red: #d3222a; --blue: #0b5cad; --green: #14803c; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+    html[data-lang="cs"] body [lang="en"], html[data-lang="en"] body [lang="cs"] { display: none; }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+    h1, h2, h3, .sign, .short { font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; line-height: 1.15; }
+    a { color: var(--blue); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; }
+    .top a { color: inherit; font-weight: 700; text-decoration: none; }
+    .lang { font: inherit; background: none; border: 0; padding: .5rem; margin: -.5rem; color: var(--blue); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+    .btn { display: inline-block; font: inherit; font-weight: 700; background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: .8rem 1.4rem; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #3a3a3a; }
+    .muted { color: var(--muted); }
+    body { border-top: .75rem solid var(--plate); }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 1.5rem 0 1rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><a href="/">hlav.ac</a><button class="lang" type="button"><span lang="cs">English</span><span lang="en">Česky</span></button></div>
+    <h1><span lang="cs">Tady se teď nedostanete dál</span><span lang="en">This page is not available</span></h1>
+    <p><span lang="cs">Buď nejste přihlášení, nebo se zkracování odkazů zrovna nastavuje. Zkuste to z úvodní stránky.</span><span lang="en">Either you are not signed in, or link shortening is still being set up. Try again from the start page.</span></p>
+    <p><a href="/"><span lang="cs">Zpět na úvod</span><span lang="en">Back to the start</span></a></p>
+  </main>
+  <script>
+    const root = document.documentElement;
+    function setLang(l) {
+      root.dataset.lang = root.lang = l;
+      document.title = document.querySelector("title").dataset[l];
+      try { localStorage.lang = l; } catch {}
+    }
+    let saved; try { saved = localStorage.lang; } catch {}
+    setLang(saved === "en" || saved === "cs" ? saved : /^(cs|sk)/.test(navigator.language) ? "cs" : "en");
+    document.querySelector(".lang").onclick = () => setLang(root.dataset.lang === "cs" ? "en" : "cs");
+  </script>
+</body>
+</html>
