@@ -59,6 +59,7 @@ reverse proxy routes, and tunnel dependencies here.
 | Dynacat dev    | dynacat-dev.betlem.cloud  | docker3 | 8085      | 🔒       |
 | Shlink         | hlav.ac                   | CT 205  | 8080      | 🔓       |
 | Shlink admin   | shlink.betlem.cloud       | CT 205  | 8081      | 🔒       |
+| hlav.ac family | hlav.ac/, /novy           | CT 205  | 8082      | 🔓       |
 
 🔓 Public exposure means a `CNAME` record has been set up at Cloudflare DNS.
 🔒 Private exposure means only Betlem local DNS has this `CNAME` record.

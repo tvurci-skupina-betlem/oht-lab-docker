@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="cs" data-lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M1 7h22l8 9-8 9H1z%27 fill=%27%23ffdc3c%27 stroke=%27%231b1b1b%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <title data-cs="Nový krátký odkaz | hlav.ac" data-en="New short link | hlav.ac">Nový krátký odkaz | hlav.ac</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --ink: #1b1b1b; --plate: #ffdc3c; --line: #1b1b1b; --muted: #565656; --red: #d3222a; --blue: #0b5cad; --green: #14803c; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+    html[data-lang="cs"] body [lang="en"], html[data-lang="en"] body [lang="cs"] { display: none; }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+    h1, h2, h3, .sign, .short { font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; line-height: 1.15; }
+    a { color: var(--blue); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; }
+    .top a { color: inherit; font-weight: 700; text-decoration: none; }
+    .lang { font: inherit; background: none; border: 0; padding: .5rem; margin: -.5rem; color: var(--blue); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+    .btn { display: inline-block; font: inherit; font-weight: 700; background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: .8rem 1.4rem; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #3a3a3a; }
+    .muted { color: var(--muted); }
+    body { border-top: .75rem solid var(--plate); }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 1.5rem 0 2rem; }
+    form { max-width: 34rem; }
+    label { display: block; font-weight: 700; margin-bottom: .35rem; }
+    .field { margin-bottom: 1.75rem; }
+    input { width: 100%; font: inherit; padding: .75rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: inherit; }
+    .name { display: flex; align-items: stretch; }
+    .name span { display: flex; align-items: center; padding: 0 .75rem; background: var(--plate); border: 2px solid var(--ink); border-right: 0; border-radius: 4px 0 0 4px; font-weight: 700; }
+    .name input { border-radius: 0 4px 4px 0; min-width: 0; }
+    .hint { margin: .4rem 0 0; font-size: .95rem; }
+    .btn[disabled] { opacity: .6; cursor: progress; }
+    #error { color: #a8141b; font-weight: 700; margin: 1.25rem 0 0; }
+    #done { background: var(--plate); padding: 1.75rem; margin-top: 2.5rem; max-width: 34rem; }
+    #done p { margin: 0 0 .5rem; }
+    #done .short { font-size: clamp(1.5rem, 6vw, 2.25rem); font-weight: 700; overflow-wrap: anywhere; display: block; margin-bottom: 1.25rem; color: inherit; }
+    .who { margin: 3rem 0 4rem; font-size: .95rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><a href="/">hlav.ac</a><button class="lang" type="button"><span lang="cs">English</span><span lang="en">Česky</span></button></div>
+    <h1><span lang="cs">Nový krátký odkaz</span><span lang="en">New short link</span></h1>
+    <form novalidate>
+      <div class="field">
+        <label for="url"><span lang="cs">Dlouhá adresa</span><span lang="en">Long address</span></label>
+        <input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus aria-describedby="url-hint">
+        <p class="hint muted" id="url-hint"><span lang="cs">Zkopírujte ji z horního řádku prohlížeče a vložte sem.</span><span lang="en">Copy it from the address bar of your browser and paste it here.</span></p>
+      </div>
+      <div class="field">
+        <label for="name"><span lang="cs">Vlastní název (nepovinné)</span><span lang="en">Your own name (optional)</span></label>
+        <div class="name"><span>hlav.ac/</span><input id="name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-describedby="name-hint"></div>
+        <p class="hint muted" id="name-hint"><span lang="cs">Háčky, čárky a mezery upravíme za vás. Když pole necháte prázdné, vymyslíme krátký kód.</span><span lang="en">Accents and spaces are converted for you. Leave this empty to get a short random code.</span></p>
+      </div>
+      <button class="btn" type="submit"><span lang="cs">Zkrátit odkaz</span><span lang="en">Shorten link</span></button>
+      <p id="error" role="alert" hidden></p>
+    </form>
+    <section id="done" aria-live="polite" hidden>
+      <p><span lang="cs">Hotovo, odkaz už funguje:</span><span lang="en">Done, the link already works:</span></p>
+      <a class="short" id="short" target="_blank" rel="noopener"></a>
+      <button class="btn" id="copy" type="button"><span lang="cs">Zkopírovat</span><span lang="en">Copy</span></button>
+      <span id="copied" hidden><span lang="cs">Zkopírováno</span><span lang="en">Copied</span></span>
+    </section>
+    <p class="who muted" id="who" hidden><span lang="cs">Přihlášený e-mail:</span><span lang="en">Signed in as</span> <span id="email"></span>. <a href="/cdn-cgi/access/logout"><span lang="cs">Odhlásit</span><span lang="en">Sign out</span></a></p>
+  </main>
+  <script>
+    const root = document.documentElement;
+    function setLang(l) {
+      root.dataset.lang = root.lang = l;
+      document.title = document.querySelector("title").dataset[l];
+      try { localStorage.lang = l; } catch {}
+    }
+    let saved; try { saved = localStorage.lang; } catch {}
+    setLang(saved === "en" || saved === "cs" ? saved : /^(cs|sk)/.test(navigator.language) ? "cs" : "en");
+    document.querySelector(".lang").onclick = () => setLang(root.dataset.lang === "cs" ? "en" : "cs");
+    const $ = (id) => document.getElementById(id);
+    const TEXT = {
+      bad_url: ["Tohle nevypadá jako webová adresa. Zkopírujte ji prosím celou.", "This does not look like a web address. Please copy all of it."],
+      own_url: ["Tenhle odkaz už je krátký.", "This link is already short."],
+      bad_name: ["Název musí mít 3 až 50 písmen nebo číslic.", "The name must have 3 to 50 letters or digits."],
+      name_taken: ["Tenhle název už je obsazený. Zkuste jiný.", "This name is already taken. Try another one."],
+      too_many: ["Za poslední hodinu jste vytvořili hodně odkazů. Zkuste to později.", "You have created a lot of links in the last hour. Try again later."],
+      sign_in: ["Přihlášení vypršelo. Načtěte stránku znovu a přihlaste se.", "Your sign-in has expired. Reload the page and sign in again."],
+      failed: ["Odkaz se nepodařilo vytvořit. Zkuste to za chvíli znovu.", "The link could not be created. Try again in a moment."],
+    };
+    function showError(code) {
+      const [cs, en] = TEXT[code] || TEXT.failed;
+      $("error").replaceChildren(...[["cs", cs], ["en", en]].map(([l, t]) => Object.assign(document.createElement("span"), { lang: l, textContent: t })));
+      $("error").hidden = false;
+    }
+    document.querySelector("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.submitter || e.target.querySelector("button");
+      $("error").hidden = $("done").hidden = $("copied").hidden = true;
+      btn.disabled = true;
+      try {
+        // An expired Access session redirects to the sign-in host.
+        const r = await fetch("/novy/api/links", {
+          method: "POST", redirect: "manual",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: $("url").value, name: $("name").value }),
+        });
+        if (r.type === "opaqueredirect") return showError("sign_in");
+        const data = await r.json();
+        if (!r.ok) return showError(data.error);
+        $("short").href = data.shortUrl;
+        $("short").textContent = data.shortUrl.replace(/^https?:\/\//, "");
+        $("done").hidden = false;
+        e.target.reset();
+      } catch { showError("failed"); }
+      finally { btn.disabled = false; }
+    };
+    $("copy").onclick = async () => {
+      try { await navigator.clipboard.writeText($("short").href); $("copied").hidden = false; }
+      catch { getSelection().selectAllChildren($("short")); }
+    };
+    fetch("/novy/api/me", { redirect: "manual" }).then((r) => r.ok && r.json()).then((d) => {
+      if (d) { $("email").textContent = d.email; $("who").hidden = false; }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

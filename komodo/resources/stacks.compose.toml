@@ -669,6 +669,7 @@ branch = "main"
 file_paths = ["compose.yml"]
 config_files = [
   { path = "backup/backup.sh", services = ["backup"], requires = "Restart" },
+  { path = "family/server.mjs", services = ["family"], requires = "Restart" },
 ]
 run_directory = "stacks/shlink"
 environment = """
@@ -688,6 +689,11 @@ SHLINK_INITIAL_API_KEY=[[SHLINK_INITIAL_API_KEY]]
 SHLINK_GEOLITE_LICENSE_KEY=[[SHLINK_GEOLITE_LICENSE_KEY]]
 SHLINK_SHORT_CODES_LENGTH=5
 SHLINK_REDIRECT_STATUS_CODE=302
+FAMILY_NODE_IMAGE_TAG=24.24.0-alpine
+FAMILY_PORT=8082
+FAMILY_SHLINK_API_KEY=[[SHLINK_FAMILY_API_KEY]]
+FAMILY_ACCESS_TEAM_DOMAIN=
+FAMILY_ACCESS_AUD=
 SHLINK_DATA_ROOT=/opt/appdata/shlink
 BACKUP_HOUR=03
 BACKUP_KEEP_DAYS=14

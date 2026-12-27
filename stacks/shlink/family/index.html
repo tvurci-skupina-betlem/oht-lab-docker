@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="cs" data-lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M1 7h22l8 9-8 9H1z%27 fill=%27%23ffdc3c%27 stroke=%27%231b1b1b%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <title data-cs="hlav.ac: krátké odkazy a rodinné služby" data-en="hlav.ac: short links and family services">hlav.ac: krátké odkazy a rodinné služby</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --ink: #1b1b1b; --plate: #ffdc3c; --line: #1b1b1b; --muted: #565656; --red: #d3222a; --blue: #0b5cad; --green: #14803c; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+    html[data-lang="cs"] body [lang="en"], html[data-lang="en"] body [lang="cs"] { display: none; }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+    h1, h2, h3, .sign, .short { font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; line-height: 1.15; }
+    a { color: var(--blue); text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; }
+    .top a { color: inherit; font-weight: 700; text-decoration: none; }
+    .lang { font: inherit; background: none; border: 0; padding: .5rem; margin: -.5rem; color: var(--blue); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+    .btn { display: inline-block; font: inherit; font-weight: 700; background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: .8rem 1.4rem; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #3a3a3a; }
+    .muted { color: var(--muted); }
+    .hero { background: var(--plate); padding-bottom: 3.5rem; }
+    h1 { font-size: clamp(2.2rem, 8vw, 3.75rem); margin: 1.5rem 0 1rem; max-width: 16ch; text-wrap: balance; }
+    .hero p { max-width: 34rem; margin: 0 0 1.5rem; }
+    .hero .note { margin: 1rem 0 0; }
+    .demo { margin: 3rem 0 0; }
+    .demo dt { color: var(--muted); }
+    .demo dd { margin: 0 0 1.25rem; }
+    .long { overflow-wrap: anywhere; font-size: .95rem; }
+    .short { font-size: clamp(1.7rem, 7vw, 2.75rem); font-weight: 700; }
+    h2 { font-size: 1.9rem; margin: 3.5rem 0 .75rem; }
+    .signs { list-style: none; margin: 2rem 0 0; padding: 0 0 0 .75rem; position: relative; }
+    .signs::before { content: ""; position: absolute; left: 2.5rem; top: -.75rem; bottom: 0; width: .8rem; background: #8b8f93; }
+    .signs li { position: relative; padding-bottom: 1.75rem; }
+    .sign { display: flex; align-items: center; gap: 1rem; background: var(--line); color: var(--ink); text-decoration: none; position: relative; isolation: isolate; padding: .9rem 3.25rem .9rem 1.1rem; width: min(100%, 30rem); clip-path: polygon(0 0, calc(100% - 2.2rem) 0, 100% 50%, calc(100% - 2.2rem) 100%, 0 100%); }
+    .sign::before { content: ""; position: absolute; inset: 3px; z-index: -1; background: var(--plate); clip-path: polygon(0 0, calc(100% - 2.1rem) 0, 100% 50%, calc(100% - 2.1rem) 100%, 0 100%); }
+    .sign:hover::before { background: #ffe875; }
+    .sign:focus-visible { clip-path: none; }
+    .sign b { display: block; font-size: 1.5rem; }
+    .sign small { font-size: 1rem; }
+    .mark { flex: none; width: 2.1rem; height: 2.1rem; background: linear-gradient(#fff 33.3%, var(--mark) 33.3% 66.6%, #fff 66.6%); }
+    .signs p { margin: .75rem 0 0 3.5rem; max-width: 32rem; }
+    .rules { padding-left: 1.2rem; }
+    .rules li { margin-bottom: .6rem; }
+    main { padding-bottom: 4rem; }
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="wrap">
+    <div class="top"><a href="/">hlav.ac</a><button class="lang" type="button"><span lang="cs">English</span><span lang="en">Česky</span></button></div>
+    <h1><span lang="cs">Dlouhý odkaz zkrátíte na jedno slovo</span><span lang="en">Turn a long link into one word</span></h1>
+    <p><span lang="cs">Krátký odkaz nadiktujete po telefonu nebo napíšete na lístek. Je pro celou rodinu, stačí vám e-mail.</span><span lang="en">You can read a short link out over the phone or write it on a note. It is for the whole family, and all you need is an email address.</span></p>
+    <a class="btn" href="/novy"><span lang="cs">Zkrátit odkaz</span><span lang="en">Shorten a link</span></a>
+    <p class="note"><span lang="cs">Zadáte svůj e-mail a přijde vám jednorázový kód. Žádné heslo si nepamatujete.</span><span lang="en">Enter your email and you will get a one-time code. There is no password to remember.</span></p>
+  </div></header>
+  <main class="wrap">
+    <dl class="demo">
+      <dt><span lang="cs">Tohle zkopírujete z mapy</span><span lang="en">What you copy from the map</span></dt>
+      <dd class="long">https://mapy.com/cs/turisticka?x=15.7402&amp;y=50.7361&amp;z=14&amp;source=base&amp;id=1833447</dd>
+      <dt><span lang="cs">Tohle pošlete rodině, třeba</span><span lang="en">What you send the family, for example</span></dt>
+      <dd class="short">hlav.ac/vylet-na-snezku</dd>
+    </dl>
+
+    <h2><span lang="cs">Kam dál</span><span lang="en">Where to next</span></h2>
+    <p><span lang="cs">Kromě posílání souborů má každá služba vlastní účet. O ten si napište tomu, kdo vám tuhle stránku poslal.</span><span lang="en">Apart from sending files, each service has its own account. Ask the person who sent you this page to set one up.</span></p>
+    <ul class="signs">
+      <li>
+        <a class="sign" style="--mark: var(--red)" href="https://immich.betlem.cloud"><span class="mark"></span><span><b><span lang="cs">Fotky</span><span lang="en">Photos</span></b><small>immich.betlem.cloud</small></span></a>
+        <p><span lang="cs">Zálohuje fotky z telefonu a umí společná alba. Nainstalujte si aplikaci Immich a jako adresu serveru zadejte https://immich.betlem.cloud.</span><span lang="en">Backs up photos from your phone and has shared albums. Install the Immich app and enter https://immich.betlem.cloud as the server address.</span></p>
+      </li>
+      <li>
+        <a class="sign" style="--mark: var(--blue)" href="https://jellyfin.betlem.cloud"><span class="mark"></span><span><b><span lang="cs">Filmy a seriály</span><span lang="en">Films and series</span></b><small>jellyfin.betlem.cloud</small></span></a>
+        <p><span lang="cs">Pustíte je v prohlížeči nebo v aplikaci Jellyfin v telefonu a na televizi. Adresa serveru je https://jellyfin.betlem.cloud.</span><span lang="en">Watch in your browser, or in the Jellyfin app on a phone or TV. The server address is https://jellyfin.betlem.cloud.</span></p>
+      </li>
+      <li>
+        <a class="sign" style="--mark: var(--green)" href="https://kucharka.betlem.cloud"><span class="mark"></span><span><b><span lang="cs">Kuchařka</span><span lang="en">Cookbook</span></b><small>kucharka.betlem.cloud</small></span></a>
+        <p><span lang="cs">Rodinné recepty na jednom místě. Nový recept přidáte ručně nebo vložením odkazu z webu.</span><span lang="en">Family recipes in one place. Add a new one by hand or by pasting a link from a website.</span></p>
+      </li>
+      <li>
+        <a class="sign" style="--mark: var(--blue)" href="https://next.betlem.cloud"><span class="mark"></span><span><b><span lang="cs">Soubory a kalendáře</span><span lang="en">Files and calendars</span></b><small>next.betlem.cloud</small></span></a>
+        <p><span lang="cs">Dokumenty a kalendáře, ke kterým se dostanete z počítače i telefonu. Aplikace se jmenuje Nextcloud.</span><span lang="en">Documents and calendars you can reach from a computer or phone. The app is called Nextcloud.</span></p>
+      </li>
+      <li>
+        <a class="sign" style="--mark: var(--red)" href="https://drop.hlav.ac"><span class="mark"></span><span><b><span lang="cs">Poslat soubor</span><span lang="en">Send a file</span></b><small>drop.hlav.ac</small></span></a>
+        <p><span lang="cs">Otevřete stránku na obou zařízeních a klepněte na to druhé. Na stejné Wi-Fi se najdou samy, jinak je spárujte kódem. Účet nepotřebujete.</span><span lang="en">Open the page on both devices and tap the other one. On the same Wi-Fi they find each other; otherwise pair them with a code. No account needed.</span></p>
+      </li>
+    </ul>
+
+    <h2><span lang="cs">Než odkaz pošlete</span><span lang="en">Before you share a link</span></h2>
+    <ul class="rules">
+      <li><span lang="cs">Krátký odkaz otevře každý, kdo ho zná nebo uhodne. Nezkracujte adresy, které mají zůstat soukromé.</span><span lang="en">Anyone who knows or guesses a short link can open it. Do not shorten addresses that should stay private.</span></li>
+      <li><span lang="cs">U odkazů se počítají návštěvy a přibližné místo. Celou IP adresu návštěvníka neukládáme.</span><span lang="en">Visits and their approximate location are counted. The visitor's full IP address is not stored.</span></li>
+      <li><span lang="cs">Spletli jste se v adrese? Napište správci, odkaz opraví nebo smaže.</span><span lang="en">Made a mistake? Ask the administrator to correct or delete the link.</span></li>
+    </ul>
+  </main>
+  <script>
+    const root = document.documentElement;
+    function setLang(l) {
+      root.dataset.lang = root.lang = l;
+      document.title = document.querySelector("title").dataset[l];
+      try { localStorage.lang = l; } catch {}
+    }
+    let saved; try { saved = localStorage.lang; } catch {}
+    setLang(saved === "en" || saved === "cs" ? saved : /^(cs|sk)/.test(navigator.language) ? "cs" : "en");
+    document.querySelector(".lang").onclick = () => setLang(root.dataset.lang === "cs" ? "en" : "cs");
+  </script>
+</body>
+</html>
