@@ -9,7 +9,8 @@ OHT-LAB Navidrome server. Deployed on OHT-LAB via Komodo.
 - Target: docker1
 - Image: `ghcr.io/jeffvli/feishin`, pinned by `FEISHIN_IMAGE_TAG`
 - Reverse proxy: Caddy
-- Public hostname: `player.betlem.cloud`
+- Hostname: `player.betlem.cloud`. It has no public DNS record as of
+  2026-12-24, so it is reachable only from the LAN and tailnet
 - Host port: `9180`
 - Storage: none. Settings and the session live in the browser.
 

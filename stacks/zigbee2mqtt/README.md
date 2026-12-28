@@ -1,10 +1,13 @@
 # Zigbee2MQTT
 
-Prepared to replace the Zigbee2MQTT Home Assistant add-on in HAOS (VM 303 on
-pve3). Goal: Zigbee keeps working when HAOS is down or being upgraded. Home
-Assistant stays a normal MQTT client and keeps its entities through discovery.
+Zigbee2MQTT for Betlém. It replaced the Zigbee2MQTT Home Assistant add-on in
+HAOS (VM 303 on pve3), so Zigbee can keep working when HAOS is down or being
+upgraded. Home Assistant is a normal MQTT client and keeps its entities through
+discovery.
 
-**Status:** not deployed. The HAOS add-on is still the only running instance.
+**Status:** production since 2026-12-21. The HAOS add-on is stopped, with
+**Start on boot** and **Watchdog** off, and is kept only for rollback. Never
+start it while this stack runs.
 
 ## Placement and availability
 
@@ -14,10 +17,14 @@ Assistant stays a normal MQTT client and keeps its entities through discovery.
 - Radio: SLZB-MR1 Z-Stack coordinator over TCP, `tcp://192.168.50.109:7638`.
   No USB passthrough, so the container can follow the CT to any node.
 - Data: `/opt/appdata/zigbee2mqtt/data` on the CT rootfs, never in Git.
-- Frontend: `http://192.168.50.205:8099`, auth token required, LAN and tailnet
-  only through the host firewall. Plain HTTP; the token crosses the LAN.
-- Image: same Zigbee2MQTT version as the add-on (2.14.4), pinned by digest.
-  Match versions at cutover so the database is not migrated during the move.
+- Frontend: `https://zigbee.betlem.cloud` through Caddy, auth token required.
+  LAN and tailnet only: Caddy answers `403` to both cloudflared nodes and there
+  is no Cloudflare DNS record. `http://192.168.50.205:8099` works as a fallback
+  behind the host firewall; there the token crosses the LAN in plain HTTP.
+- Image: Zigbee2MQTT 2.14.4, pinned by digest. An upgrade may migrate the
+  database, so take a copy of the data directory first.
+- Monitoring: Uptime Kuma monitor 65 checks the frontend through Caddy and its
+  certificate expiry. It does not prove that the radio or MQTT works.
 
 **Only one Zigbee2MQTT may ever talk to the coordinator.** Two clients corrupt
 the coordinator state and can break the network. `entrypoint.sh` refuses to
@@ -34,7 +41,7 @@ The host firewall drops forwarded connections from Docker bridge networks to
 The `mqtt` stack therefore attaches the broker to the external network
 `oht-mqtt` with the alias `mqtt.betlem.cloud`. Docker DNS resolves the name to
 the broker container; the certificate still matches. The `mqtt` stack must be
-redeployed once with this network before Zigbee2MQTT can start.
+running with this network before Zigbee2MQTT can start.
 
 ## Configuration and secrets
 
@@ -52,7 +59,19 @@ the next start. The directory is secret anyway because of the network key.
 | Komodo secret | Use |
 | --- | --- |
 | `MQTT_ZIGBEE2MQTT_PASSWORD` | Existing broker account, shared with `mqtt` |
-| `Z2M_FRONTEND_AUTH_TOKEN` | New; random, at least 32 characters |
+| `Z2M_FRONTEND_AUTH_TOKEN` | Frontend login; random, at least 32 characters |
+
+## Migration record
+
+Cut over on 2026-12-21 with about 45 seconds of Zigbee outage. All 14 devices
+came back without re-pairing, the network key, PAN IDs and channel are
+unchanged, and Home Assistant kept its 96 MQTT entities. A container restart
+rejoined on its own. The untouched copy of the add-on data is in
+`/opt/appdata/zigbee2mqtt/haos-copy-2026-12-21` and is secret.
+
+Not tested yet: Zigbee control while HAOS is stopped.
+
+The steps below are the runbook that was used. Keep them for a rebuild.
 
 ## Preparation (no Zigbee outage)
 
@@ -84,8 +103,9 @@ the next start. The directory is secret anyway because of the network key.
 3. Copy the add-on data directory (by default `/config/zigbee2mqtt` in HAOS:
    `configuration.yaml`, `database.db`, `coordinator_backup.json`,
    `state.json` and any other `*.yaml`; skip `log/`) to
-   `/opt/appdata/zigbee2mqtt/data`. Use the Terminal & SSH or Samba add-on, or
-   a partial backup of the HA configuration folder. Keep an untouched copy in
+   `/opt/appdata/zigbee2mqtt/data`. The easiest source is the backup ZIP from
+   the frontend (Settings > Tools), downloaded before step 1; do not pair or
+   rename devices after that. Keep an untouched copy in
    `/opt/appdata/zigbee2mqtt/haos-copy-<date>` for rollback.
 4. In the copied `configuration.yaml`, delete only `mqtt.password`. The
    container writes the Komodo value back at start. Leave the network key,
@@ -110,7 +130,7 @@ the next start. The directory is secret anyway because of the network key.
 - HA shows no new `_2` entities and no unavailable Zigbee entities. Both
   lights switch and return to their original state; the plug meters; the
   multisensor and plant sensor report.
-- The frontend opens at `http://192.168.50.205:8099` with the token, and is
+- The frontend opens at `https://zigbee.betlem.cloud` with the token, and is
   unreachable from outside the LAN and tailnet.
 - Restart the container once and confirm it rejoins without re-pairing.
 - Stop HAOS for a few minutes in a quiet period: Zigbee devices must still
@@ -130,10 +150,10 @@ the next start. The directory is secret anyway because of the network key.
 
 ## After the rollback period
 
-- Uninstall the HAOS add-on only after about two weeks without issues. The HA
-  sidebar loses the add-on panel; use the frontend URL or an HA web page panel.
-- Add an Uptime Kuma HTTP monitor for the frontend and, ideally, an MQTT check
-  that `zigbee2mqtt/bridge/state` is `online`.
+- Uninstall the HAOS add-on only after about two weeks without issues, so not
+  before 2027-01-04. Its HA sidebar panel no longer works; use the frontend
+  URL or an HA web page panel.
+- Ideally add an MQTT check that `zigbee2mqtt/bridge/state` is `online`.
 - Retire the old HAOS Mosquitto separately, per `stacks/mqtt/README.md`.
 
 ## Logs

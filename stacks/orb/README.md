@@ -10,7 +10,7 @@ entities to Diode for ingestion into NetBox.
 - Target: docker3
 - Network mode: host
 - Persistent output: `/mnt/cephfs/appdata/orb/output`
-- Initial ingestion mode: dry-run
+- Ingestion: into NetBox through Diode (`DIODE_DRY_RUN=false` in Komodo)
 
 ## Services
 
@@ -88,7 +88,7 @@ Komodo variable (`DIODE_INGEST_ORB_SI_HOME_SECRET`,
 
 ## Dry-run first
 
-The stack defaults to:
+For a new agent, the stack defaults to:
 
 ```env
 DIODE_DRY_RUN=true

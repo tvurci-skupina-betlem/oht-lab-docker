@@ -45,6 +45,8 @@ docker1 -> OHT-LAB1 / pve1
 docker2 -> OHT-LAB2 / pve2
 docker3 -> OHT-LAB3 / pve3
 docker4 -> OHT-LAB4 / pve4
+docker5 -> OHT-LAB5 / Raspberry Pi, outside the Proxmox cluster
+docker-ha1 -> CT 205, Proxmox HA on pve1-3
 ```
 
 ## Periphery agents
@@ -57,7 +59,7 @@ config files from Git.
 
 ## Initial Rollout
 
-1. Add `docker1` through `docker4` as Komodo Servers with Periphery agents
+1. Add every node above as a Komodo Server with a Periphery agent
    using `komodo/periphery/compose.yml`.
 2. Configure the Git provider for this repository.
 3. Create a local Resource Sync named `oht-lab-production-sync`.

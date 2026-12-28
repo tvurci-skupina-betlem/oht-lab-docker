@@ -38,12 +38,15 @@ such as `/opt/appdata/<stack>` for SQLite databases.
 
 ## Current OHT-LAB nodes
 
-The existing nodes predate this file and were fixed in place on 2026-11-05
-instead of being redeployed from it. Both already mounted `/opt/stacks` at the
-same path inside and outside the container, so only `PERIPHERY_ROOT_DIRECTORY`
-had to change (in `compose.yml` and `.env`):
+docker1, docker2 and docker3 predate this file and were fixed in place on
+2026-11-05 instead of being redeployed from it. They already mounted
+`/opt/stacks` at the same path inside and outside the container, so only
+`PERIPHERY_ROOT_DIRECTORY` had to change (in `compose.yml` and `.env`). The
+other nodes were created from this definition or run without Docker:
 
-- docker1:
+- docker1: compose in `/opt/stacks/komodo-periphery`,
+  root `/opt/stacks/komodo-periphery/data`,
+  keys `./keys:/config/keys`
 - docker2: compose in `/opt/stacks/komodo` (together with Core),
   root `/opt/stacks/komodo/data/periphery`,
   keys `./data/periphery-keys:/config/keys`
@@ -56,6 +59,9 @@ had to change (in `compose.yml` and `.env`):
 - docker5: compose in `/opt/stacks/komodo-periphery`,
   root `/etc/komodo`,
   keys in the `periphery-keys` volume
+- docker-ha1: CT 205, compose in `/opt/stacks/komodo-periphery`,
+  root `/etc/komodo`, keys in the `periphery-keys` volume,
+  `PERIPHERY_BIND_IP=192.168.50.205`
 - oht-ai1: Periphery runs as the systemd service `periphery` with the binary
   `/usr/local/bin/periphery` and config `/etc/komodo/periphery.config.toml`
   (no Docker).
@@ -83,7 +89,8 @@ Core and the Docker-based Periphery agents use the `:2` image tag.
 2. On docker2, in `/opt/stacks/komodo`:
    `docker compose pull core periphery && docker compose up -d core periphery`.
    Mongo is pinned to `mongo:7` and is upgraded separately.
-3. On docker1, docker3, docker4 and docker5, in `/opt/stacks/komodo-periphery`:
+3. On docker1, docker3, docker4, docker5 and docker-ha1, in
+   `/opt/stacks/komodo-periphery`:
    `docker compose pull && docker compose up -d`.
 4. On oht-ai1, replace `/usr/local/bin/periphery` with `periphery-aarch64`
    from the matching GitHub release and restart the `periphery` service.

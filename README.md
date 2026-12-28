@@ -13,6 +13,7 @@ every stack on day one.
 
 ```text
 docs/                 Operational and architecture notes
+komodo/periphery/     Reference definition of the Periphery agent
 komodo/resources/     Declarative Komodo resource sync files
 scripts/              Local validation and maintenance helpers
 stacks/               Compose stacks, one directory per application
@@ -38,7 +39,7 @@ requests, validated by GitHub Actions and then applied by Komodo after merge.
 GitHub repo
   -> Komodo Git integration or webhook
   -> Komodo Core
-  -> Periphery agents on docker1...docker5
+  -> Periphery agents on docker1...docker5 and docker-ha1
   -> Docker Compose stacks
 ```
 

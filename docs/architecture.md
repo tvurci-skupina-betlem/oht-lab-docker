@@ -18,7 +18,7 @@ is a break-glass option.
 GitHub
   -> Komodo Core
   -> Periphery agents
-  -> docker1..5, oht-ai1
+  -> docker1..5, docker-ha1, oht-ai1
   -> Docker Compose
 ```
 

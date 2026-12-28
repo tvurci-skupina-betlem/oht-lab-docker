@@ -10,7 +10,7 @@ TLS broker. No public DNS record or HTTP reverse proxy.
 - State: `/opt/appdata/mqtt/data` on that rootfs; not CephFS or a host bind mount.
 - A node failure restarts the CT elsewhere, with an interruption. This is not
   a replicated broker cluster. Never run two brokers against this data directory.
-- Planned internal name: `mqtt.betlem.cloud`, TLS port 8883 only.
+- Internal name: `mqtt.betlem.cloud`, TLS port 8883 only.
 - Old HAOS Mosquitto remains running but unused during the rollback period.
 
 ## Verified production state
@@ -18,6 +18,7 @@ TLS broker. No public DNS record or HTTP reverse proxy.
 - GitOps resource follows merged `main`; the preparation commit pin is removed.
 - Home Assistant: `oht-homeassistant`, MQTT v5, system CA trust, hostname verified.
 - Zigbee2MQTT: `oht-zigbee2mqtt`, MQTT over TLS, original radio/network unchanged.
+  Runs on this host as the `zigbee2mqtt` stack since 2026-12-21.
 - Frigate: `oht-frigate`, MQTT enabled with system CA trust.
 - All 48 previously active MQTT entities preserved. Restored-state light control
   passed. Broker restart preserved a retained probe and all clients reconnected.
@@ -72,7 +73,7 @@ replacement of files inside it is supported. Send SIGHUP to Mosquitto after
 renewal and confirm the served certificate. The container uses its system CA
 bundle and checks the hostname; do not disable certificate validation on clients.
 
-The healthcheck resolves the planned hostname to container loopback and performs
+The healthcheck resolves the broker hostname to container loopback and performs
 an authenticated QoS 1 publish. No dependency on LAN DNS for this check. Docker
 marks failures unhealthy but does not automatically restart an unhealthy process;
 external monitoring and an operational response remain deployment requirements.
