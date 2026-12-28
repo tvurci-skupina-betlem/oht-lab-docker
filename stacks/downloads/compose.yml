@@ -26,7 +26,7 @@ services:
       WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES:?WIREGUARD_ADDRESSES is required}
       SERVER_COUNTRIES: ${VPN_SERVER_COUNTRIES:-}
       # Must match the port reserved at the VPN provider.
-      FIREWALL_VPN_INPUT_PORTS: ${QBITTORRENT_LISTEN_PORT:-4407}
+      FIREWALL_VPN_INPUT_PORTS: ${QBITTORRENT_LISTEN_PORT:-26008}
       # Keep the provider server list fresh.
       UPDATER_PERIOD: 24h
 
@@ -57,7 +57,7 @@ services:
       PGID: ${PGID:-1000}
       UMASK: ${UMASK:-002}
       WEBUI_PORT: "8080"
-      TORRENTING_PORT: ${QBITTORRENT_LISTEN_PORT:-4407}
+      TORRENTING_PORT: ${QBITTORRENT_LISTEN_PORT:-26008}
 
     volumes:
       # qBittorrent config and resume data, node-local storage.
@@ -68,13 +68,20 @@ services:
     healthcheck:
       # A gluetun restart leaves this container in the old, dead network
       # namespace, where port 9999 (gluetun health server) refuses connections.
-      # After 4 such checks in a row, stop PID 1: Docker then restarts the
-      # container and it joins the new namespace.
+      # A VPN reconnect recreates tun0 and qBittorrent stops listening on it.
+      # After 4 failed checks in a row, stop PID 1: Docker then restarts the
+      # container, which joins the current namespace and listens again.
       test:
         - CMD-SHELL
         - |
+          lost=0
           curl -s -o /dev/null --max-time 3 http://127.0.0.1:9999/
-          if [ $$? -eq 7 ]; then
+          [ $$? -ne 7 ] || lost=1
+          ip=$$(ip -4 -o addr show tun0 2>/dev/null | awk '{sub("/.*", "", $$4); print $$4}')
+          if [ -n "$$ip" ] && ! netstat -ltn | grep -qF "$$ip:$$TORRENTING_PORT "; then
+            lost=1
+          fi
+          if [ "$$lost" -eq 1 ]; then
             echo x >> /tmp/vpn-lost
             if [ "$$(wc -l < /tmp/vpn-lost)" -ge 4 ]; then
               : > /tmp/vpn-lost

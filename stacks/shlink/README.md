@@ -10,7 +10,7 @@ OHT-LAB via Komodo. Short links use `hlav.ac`.
   a Proxmox HA resource in the `Default` node-affinity rule (pve1-3), so if a
   node dies the whole CT, database included, restarts on another node in
   about 1-2 minutes.
-- Images: `shlinkio/shlink`, `shlinkio/shlink-web-client`, `postgres`
+- Images: `shlinkio/shlink`, `shlinkio/shlink-web-client`, `postgres`, `node`
   (versions pinned in Komodo)
 - Reverse proxy: Caddy (CT 104, HA)
 - Hostnames:
@@ -42,6 +42,7 @@ Komodo provides all values; secrets are Komodo variables:
 | `SHLINK_POSTGRES_PASSWORD`   | Database password                       |
 | `SHLINK_INITIAL_API_KEY`     | Admin API key, created on first start   |
 | `SHLINK_GEOLITE_LICENSE_KEY` | MaxMind key for visit geolocation       |
+| `SHLINK_FAMILY_API_KEY`      | Author-only key for the family form     |
 
 `INITIAL_API_KEY` is ignored once any API key exists. Further keys:
 `docker exec shlink shlink api-key:generate`.
@@ -58,6 +59,40 @@ stays in that browser's local storage. The web client deliberately has no
 preconfigured server: it would hand the key to anyone who opens the page.
 
 The hosted <https://app.shlink.io> works the same way.
+
+## Family page
+
+The `family` container ([family/](family/)) serves the public guide on
+`https://hlav.ac/` and the link form on `/novy`, in Czech and English. Caddy
+splits the paths:
+
+```caddyfile
+hlav.ac {
+  @family path / /novy /novy/*
+  handle @family {
+    reverse_proxy http://192.168.50.205:8082
+  }
+  handle {
+    reverse_proxy http://192.168.50.205:8080
+  }
+}
+```
+
+Sign-in is a Cloudflare Access application for `hlav.ac`, path `novy`, with
+one-time PIN and an allow list of family e-mails. Set its team domain and
+audience tag as `FAMILY_ACCESS_TEAM_DOMAIN` and `FAMILY_ACCESS_AUD` in
+`stacks.compose.toml` (neither is secret). Until then the form answers 503.
+The server verifies the signed Access token itself, so reaching the port from
+the LAN does not bypass sign-in.
+
+Links made there get the tags `rodina` and `od-<name from e-mail>`. Each
+person can create 30 per hour. The API key can only see its own links:
+
+```sh
+docker exec shlink shlink api-key:generate --name family-form --author-only
+```
+
+HTML edits show up after a pull; `server.mjs` needs a container restart.
 
 ## Backups
 

@@ -62,6 +62,7 @@ reverse proxy routes, and tunnel dependencies here.
 | MQTT broker    | mqtt.betlem.cloud         | CT 205  | 8883      | LAN only |
 | Shlink         | hlav.ac                   | CT 205  | 8080      | 🔓       |
 | Shlink admin   | shlink.betlem.cloud       | CT 205  | 8081      | 🔒       |
+| hlav.ac family | hlav.ac/, /novy           | CT 205  | 8082      | 🔓       |
 
 🔓 Public exposure means a `CNAME` record has been set up at Cloudflare DNS.
 🔒 Private exposure means only Betlem local DNS resolves the name. Its wildcard
